@@ -1,1 +1,4 @@
-python-3.11.10
+fastapi
+  uvicorn
+  sqlalchemy
+  pydantic
