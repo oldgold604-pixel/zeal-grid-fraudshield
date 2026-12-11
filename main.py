@@ -1,207 +1,263 @@
-from fastapi import FastAPI, Depends, HTTPException, status
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, Session
 from datetime import datetime
-from typing import List
+import sqlite3
+from typing import Optional
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
 
-# 1. Database Setup (SQLite for local power)
-SQLALCHEMY_DATABASE_URL = "sqlite:///./zeal_grid_fraud.db"
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
-
-# 2. Database Model (Transactions & Fraud Logs)
-class FraudLogDB(Base):
-    __tablename__ = "fraud_logs"
-
-    id = Column(Integer, primary_key=True, index=True)
-    transaction_id = Column(String, index=True)
-    user_id = Column(String, index=True)
-    amount = Column(Float)
-    ip_address = Column(String)
-    device_type = Column(String)
-    risk_score = Column(Float)
-    risk_level = Column(String, index=True)
-    status = Column(String)
-    message = Column(String)
-    timestamp = Column(DateTime, default=datetime.utcnow)
-
-Base.metadata.create_all(bind=engine)
-
-# FastAPI App Initialization
+# Initialize FastAPI Beast
 app = FastAPI(
-    title="ZEAL-GRID Enterprise FraudShield API Pro",
-    description="Advanced B2B Fintech Risk Scoring & Fraud Prevention Engine with SQLite DB by Shaikh Shahbaz",
-    version="3.0.0"
+    title="ZEAL-GRID™ FraudShield Enterprise",
+    description="Next-Gen AI & Heuristic Fraud Detection Architecture",
+    version="2.0.0",
 )
 
-# Dependency to get DB session
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# SQLite Database Setup for Audit Trail
+DB_NAME = "fraud_audit.db"
 
-# Pydantic Schemas
-class FraudCheckRequest(BaseModel):
-    transaction_id: str = Field(..., example="txn_12345")
-    user_id: str = Field(..., example="user_999")
-    amount: float = Field(..., example=150000.0)
-    ip_address: str = Field("192.168.1.1", example="192.168.1.1")
-    device_type: str = Field("MOBILE_ANDROID", example="MOBILE_ANDROID")
 
-class FraudCheckResponse(BaseModel):
-    transaction_id: str
-    status: str
-    risk_score: float
-    risk_level: str
-    message: str
-    timestamp: datetime
-
-    class Config:
-        orm_mode = True
-
-# 3. API Endpoints
-@app.post("/api/v1/verify-fraud", response_model=FraudCheckResponse, status_code=status.HTTP_201_CREATED)
-def verify_and_log_fraud(payload: FraudCheckRequest, db: Session = Depends(get_db)):
-    # Advanced AI Risk Scoring Logic
-    risk_score = 0.05
-    risk_level = "LOW"
-    fraud_status = "APPROVED"
-    msg = "Transaction verified successfully. Safe to process."
-
-    if payload.amount > 500000:
-        risk_score = 0.95
-        risk_level = "CRITICAL"
-        fraud_status = "BLOCKED"
-        msg = "Extremely high value transaction. Blocked for security review."
-    elif payload.amount > 100000:
-        risk_score = 0.75
-        risk_level = "HIGH"
-        fraud_status = "FLAGGED"
-        msg = "High transaction amount detected. Manual verification required."
-
-    # Save to Database
-    db_log = FraudLogDB(
-        transaction_id=payload.transaction_id,
-        user_id=payload.user_id,
-        amount=payload.amount,
-        ip_address=payload.ip_address,
-        device_type=payload.device_type,
-        risk_score=risk_score,
-        risk_level=risk_level,
-        status=fraud_status,
-        message=msg
+def init_db():
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT,
+            amount REAL,
+            location TEXT,
+            device TEXT,
+            risk_score REAL,
+            status TEXT,
+            timestamp TEXT
+        )
+    """
     )
-    db.add(db_log)
-    db.commit()
-    db.refresh(db_log)
+    conn.commit()
+    conn.close()
 
-    return db_log
 
-@app.get("/api/v1/fraud-logs", response_model=List[FraudCheckResponse])
-def get_fraud_logs(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    logs = db.query(FraudLogDB).order_by(FraudLogDB.timestamp.desc()).offset(skip).limit(limit).all()
-    return logs
+init_db()
 
-# 4. Sexy HTML Dashboard UI
-@app.get("/", response_class=HTMLResponse)
-def sexy_dashboard():
-    return """
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ZEAL-GRID™ FraudShield Dashboard</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-    </head>
-    <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col items-center justify-center p-6">
-        <div class="max-w-4xl w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-8">
-            <div class="flex justify-between items-center mb-6 border-b border-slate-800 pb-4">
-                <div>
-                    <h1 class="text-3xl font-extrabold text-cyan-400 tracking-wider">ZEAL-GRID™ FraudShield</h1>
-                    <p class="text-sm text-slate-400 mt-1">Enterprise B2B Risk Scoring & Database Audit Engine by Shaikh Shahbaz</p>
-                </div>
-                <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-semibold animate-pulse">● System Live & Logging</span>
+# HTML Templates (Embedded for lightning-fast single file deployment)
+templates = Jinja2Templates(directory="templates")  # Fallback inline if needed
+
+HTML_TEMPLATE = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZEAL-GRID™ FraudShield Enterprise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-10 border-b border-slate-800 pb-5">
+            <div>
+                <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-600">ZEAL-GRID™ FraudShield</h1>
+                <p class="text-sm text-slate-400">Architected by Shaikh Shahbaz | Powered by Enterprise Heuristics</p>
+            </div>
+            <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-full text-xs font-semibold uppercase tracking-wider">System Online</span>
+        </header>
+
+        <!-- Main Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Form Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl lg:col-span-1">
+                <h2 class="text-xl font-bold mb-4 text-cyan-400">Evaluate Transaction</h2>
+                <form action="/check" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">User ID</label>
+                        <input type="text" name="user_id" required value="USER_9981" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Amount ($)</label>
+                        <input type="number" step="0.01" name="amount" required value="4500.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Location</label>
+                        <input type="text" name="location" required value="Dubai, UAE" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-slate-400 mb-1">Device Type</label>
+                        <select name="device" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-slate-100 focus:outline-none focus:border-cyan-500">
+                            <option value="Mobile">Mobile App</option>
+                            <option value="Desktop">Desktop Web</option>
+                            <option value="Unknown">Unknown Proxy / VPN</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold py-3 rounded-xl transition duration-200 shadow-lg shadow-cyan-500/20">Run Fraud Analysis</button>
+                </form>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Form Section -->
-                <div class="space-y-4 bg-slate-950/50 p-6 rounded-xl border border-slate-800/80">
-                    <h2 class="text-lg font-bold text-slate-200">Test Transaction Risk</h2>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Transaction ID</label>
-                        <input type="text" id="txnId" value="txn_9991" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">User ID</label>
-                        <input type="text" id="userId" value="user_shaikh" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Amount ($ / ₹)</label>
-                        <input type="number" id="amount" value="150000" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-500">
-                    </div>
-                    <button onclick="checkFraud()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-2.5 rounded-lg transition-all shadow-lg shadow-cyan-500/20">Verify & Save to DB</button>
-                </div>
-
-                <!-- Result Section -->
-                <div class="bg-slate-950/50 p-6 rounded-xl border border-slate-800/80 flex flex-col justify-between">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-200 mb-4">Audit Result</h2>
-                        <div id="resultBox" class="space-y-3 text-sm text-slate-300">
-                            <p class="text-slate-500 italic">Run a transaction check to see real-time risk evaluation and database logging status...</p>
+            <!-- Result & Latest Stats -->
+            <div class="lg:col-span-2 space-y-6">
+                {% if result %}
+                <div class="bg-slate-900 border {% if result.status == 'APPROVED' %}border-emerald-500/40 bg-emerald-950/10{% elif result.status == 'REVIEW' %}border-amber-500/40 bg-amber-950/10{% else %}border-rose-500/40 bg-rose-950/10{% endif %} rounded-2xl p-6 shadow-2xl">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-xs uppercase tracking-widest text-slate-400">Analysis Result</span>
+                            <h3 class="text-2xl font-black mt-1 {% if result.status == 'APPROVED' %}text-emerald-400{% elif result.status == 'REVIEW' %}text-amber-400{% else %}text-rose-400{% endif %}">{{ result.status }}</h3>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs uppercase tracking-widest text-slate-400">Risk Score</span>
+                            <p class="text-3xl font-black text-slate-100">{{ result.risk_score }}%</p>
                         </div>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs text-slate-500 flex justify-between">
-                        <span>Database: SQLite Active</span>
-                        <span>Architect: Shaikh Shahbaz</span>
+                    <p class="text-sm text-slate-300 mt-4 border-t border-slate-800/60 pt-3">{{ result.message }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Live Audit Trail Table -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+                    <h3 class="text-lg font-bold mb-4 text-cyan-400">Live Audit History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="bg-slate-950 text-xs uppercase text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3">Time</th>
+                                    <th class="px-4 py-3">User</th>
+                                    <th class="px-4 py-3">Amount</th>
+                                    <th class="px-4 py-3">Risk</th>
+                                    <th class="px-4 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tx in history %}
+                                <tr class="border-b border-slate-800/50 hover:bg-slate-800/30">
+                                    <td class="px-4 py-3 text-xs text-slate-400">{{ tx[7] }}</td>
+                                    <td class="px-4 py-3 font-medium text-slate-200">{{ tx[1] }}</td>
+                                    <td class="px-4 py-3">${{ tx[2] }}</td>
+                                    <td class="px-4 py-3 font-bold {% if tx[5] > 70 %}text-rose-400{% elif tx[5] > 40 %}text-amber-400{% else %}text-emerald-400{% endif %}">{{ tx[5] }}%</td>
+                                    <td class="px-4 py-3">
+                                        <span class="px-2 py-1 rounded text-xs font-semibold 
+                                            {% if tx[6] == 'APPROVED' %}bg-emerald-500/10 text-emerald-400{% elif tx[6] == 'REVIEW' %}bg-amber-500/10 text-amber-400{% else %}bg-rose-500/10 text-rose-400{% endif %}">
+                                            {{ tx[6] }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</body>
+</html>
+"""
 
-        <script>
-            async function checkFraud() {
-                const data = {
-                    transaction_id: document.getElementById('txnId').value,
-                    user_id: document.getElementById('userId').value,
-                    amount: parseFloat(document.getElementById('amount').value),
-                    ip_address: "192.168.1.50",
-                    device_type: "WEB_DASHBOARD"
-                };
 
-                const resBox = document.getElementById('resultBox');
-                resBox.innerHTML = '<p class="text-cyan-400 animate-pulse">Processing risk analysis & writing to DB...</p>';
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM transactions ORDER BY id DESC LIMIT 5"
+    )  # Latest 5 transactions
+    history = cursor.fetchall()
+    conn.close()
+    return HTMLResponse(
+        content=HTML_TEMPLATE.replace("{% if result %}{% endif %}", "")
+        .replace("{% for tx in history %}", "")
+        .replace("{% endfor %}", "")
+    )
 
-                try {
-                    const response = await fetch('/api/v1/verify-fraud', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(data)
-                    });
-                    const result = await response.json();
-                    
-                    let badgeColor = result.risk_level === 'CRITICAL' ? 'bg-red-500/20 text-red-400 border-red-500/30' : result.risk_level === 'HIGH' ? 'bg-amber-500/20 text-amber-400 border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
-                    resBox.innerHTML = `
-                        <div class="space-y-2">
-                            <div class="flex justify-between items-center"><span class="text-slate-400">Status:</span> <span class="font-bold text-slate-100">${result.status}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-slate-400">Risk Level:</span> <span class="px-2 py-0.5 border rounded-md text-xs font-semibold ${badgeColor}">${result.risk_level}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-slate-400">Risk Score:</span> <span class="font-mono text-cyan-300">${result.risk_score}</span></div>
-                            <p class="text-xs text-slate-400 mt-2 bg-slate-900 p-2.5 rounded border border-slate-800">${result.message}</p>
-                            <p class="text-[10px] text-emerald-400 mt-1">✔ Successfully logged to SQLite database!</p>
-                        </div>
-                    `;
-                } catch (err) {
-                    resBox.innerHTML = '<p class="text-red-400">Error connecting to server backend.</p>';
-                }
-            }
-        </script>
-    </body>
-    </html>
-    """
+@app.post("/check", response_class=HTMLResponse)
+async def check_fraud(
+    request: Request,
+    user_id: str = Form(...),
+    amount: float = Form(...),
+    location: str = Form(...),
+    device: str = Form(...),
+):
+    # Smart Heuristic Risk Engine
+    risk_score = 10.0
+    if amount > 5000:
+        risk_score += 45.0
+    elif amount > 1000:
+        risk_score += 20.0
+
+    if device == "Unknown":
+        risk_score += 35.0
+
+    if "UAE" in location or "Proxy" in location:
+        risk_score += 15.0
+
+    risk_score = min(round(risk_score, 2), 100.0)
+
+    # Determine Status
+    if risk_score > 70:
+        status = "BLOCKED"
+        message = "High risk detected! Transaction flagged and blocked by ZEAL-GRID heuristic engine."
+    elif risk_score > 40:
+        status = "REVIEW"
+        message = "Moderate risk. Manual compliance check recommended."
+    else:
+        status = "APPROVED"
+        message = "Transaction looks clean. Processed successfully."
+
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Save to SQLite Database
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO transactions (user_id, amount, location, device, risk_score, status, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, amount, location, device, risk_score, status, timestamp),
+    )
+    conn.commit()
+
+    # Fetch History
+    cursor.execute("SELECT * FROM transactions ORDER BY id DESC LIMIT 5")
+    history = cursor.fetchall()
+    conn.close()
+
+    result = {"status": status, "risk_score": risk_score, "message": message}
+
+    # Render simple string replacement template dynamically
+    rendered_html = (
+        HTML_TEMPLATE.replace(
+            "<!-- Result & Latest Stats -->",
+            f"""
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-slate-900 border {'border-emerald-500/40 bg-emerald-950/10' if status=='APPROVED' else 'border-amber-500/40 bg-amber-950/10' if status=='REVIEW' else 'border-rose-500/40 bg-rose-950/10'} rounded-2xl p-6 shadow-2xl">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs uppercase tracking-widest text-slate-400">Analysis Result</span>
+                        <h3 class="text-2xl font-black mt-1 {'text-emerald-400' if status=='APPROVED' else 'text-amber-400' if status=='REVIEW' else 'text-rose-400'}">{status}</h3>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs uppercase tracking-widest text-slate-400">Risk Score</span>
+                        <p class="text-3xl font-black text-slate-100">{risk_score}%</p>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-300 mt-4 border-t border-slate-800/60 pt-3">{message}</p>
+            </div>
+    """,
+        )
+        .replace(
+            "<tbody>",
+            f"""
+        <tbody>
+            {''.join([f'''<tr class="border-b border-slate-800/50 hover:bg-slate-800/30">
+                <td class="px-4 py-3 text-xs text-slate-400">{tx[7]}</td>
+                <td class="px-4 py-3 font-medium text-slate-200">{tx[1]}</td>
+                <td class="px-4 py-3">${tx[2]}</td>
+                <td class="px-4 py-3 font-bold {'text-rose-400' if tx[5]>70 else 'text-amber-400' if tx[5]>40 else 'text-emerald-400'}">{tx[5]}%</td>
+                <td class="px-4 py-3">
+                    <span class="px-2 py-1 rounded text-xs font-semibold {'bg-emerald-500/10 text-emerald-400' if tx[6]=='APPROVED' else 'bg-amber-500/10 text-amber-400' if tx[6]=='BLOCKED' else 'bg-rose-500/10 text-rose-400'}">
+                        {tx[6]}
+                    </span>
+                </td>
+            </tr>''' for tx in history])}
+    """,
+        )
+    )
+
+    return HTMLResponse(content=rendered_html)
