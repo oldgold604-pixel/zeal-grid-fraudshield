@@ -15,12 +15,10 @@ app = FastAPI(
 
 # In-Memory Databases (For production, connect to PostgreSQL/MongoDB)
 API_KEYS_DB: Dict[str, dict] = {}  # key -> {email, expiry, tier, ip}
-IP_TRIAL_TRACKER: Dict[str, str] = (
-    string_ip_or_device -> api_key
-)  # ip -> key
+IP_TRIAL_TRACKER: Dict[str, str] = {}  # ip -> key
 AUDIT_LOGS: List[dict] = []
 
-# Admin Master Password (Change if needed)
+# Admin Master Password
 ADMIN_PASSWORD = "shahbaz999"
 
 
@@ -48,6 +46,24 @@ def get_client_ip(request: Request) -> str:
 def public_dashboard(request: Request):
     client_ip = get_client_ip(request)
     existing_key = IP_TRIAL_TRACKER.get(client_ip)
+
+    trial_section_html = ""
+    if existing_key:
+        trial_section_html = f"""
+        <div class='p-4 bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-emerald-300 text-sm'>
+            <strong>Active Trial Key for your IP ({client_ip}):</strong> 
+            <code class='bg-black/50 px-2 py-1 rounded text-cyan-300'>{existing_key}</code> 
+            (Copy this to test below)
+        </div>
+        """
+    else:
+        trial_section_html = """
+        <form id="trial-form" class="flex flex-col sm:flex-row gap-3">
+            <input type="email" id="trial-email" placeholder="Enter your business email" required class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500">
+            <button type="submit" class="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded-xl text-sm transition">Generate Free API Key</button>
+        </form>
+        <div id="trial-result" class="mt-3"></div>
+        """
 
     return f"""
     <!DOCTYPE html>
@@ -83,15 +99,8 @@ def public_dashboard(request: Request):
             <div class="glass p-6 rounded-2xl border-cyan-500/30">
                 <h2 class="text-xl font-bold text-cyan-400 mb-2">🎁 Get Your Free 3-Day Enterprise API Key</h2>
                 <p class="text-sm text-gray-300 mb-4">Every unique network/device gets 1 instant free trial. No credit card required.</p>
-                
                 <div id="trial-box">
-                    {"<div class='p-4 bg-emerald-950/50 border border-emerald-500/40 rounded-xl text-emerald-300 text-sm'><strong>Active Trial Key for your IP (" + client_ip + "):</strong> <code class='bg-black/50 px-2 py-1 rounded text-cyan-300'>" + existing_key + "</code> (Copy this to test below)</div>" if existing_key else """
-                    <form onclaim id="trial-form" class="flex flex-col sm:flex-row gap-3">
-                        <input type="email" id="trial-email" placeholder="Enter your business email" required class="flex-1 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-500">
-                        <button type="submit" class="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-black font-bold rounded-xl text-sm transition">Generate Free API Key</button>
-                    </form>
-                    <div id="trial-result" class="mt-3"></div>
-                    """}
+                    {trial_section_html}
                 </div>
             </div>
 
@@ -198,7 +207,6 @@ def public_dashboard(request: Request):
         </div>
 
         <script>
-            // Trial Form Handler
             const trialForm = document.getElementById('trial-form');
             if(trialForm) {{
                 trialForm.addEventListener('submit', async (e) => {{
@@ -213,19 +221,18 @@ def public_dashboard(request: Request):
                     if(res.ok) {{
                         document.getElementById('trial-result').innerHTML = `
                             <div class="p-4 bg-emerald-950/60 border border-emerald-500/50 rounded-xl text-emerald-300 text-sm space-y-2">
-                                <p><strong>🎉 Success!</strong> ${data.message}</p>
-                                <p><strong>Your API Key:</strong> <code class="bg-black/50 px-2 py-1 rounded text-cyan-300">${data.api_key}</code></p>
-                                <p class="text-xs text-gray-400">📬 A welcome email has been simulated and sent to <b>${email}</b>.</p>
+                                <p><strong>🎉 Success!</strong> ${{data.message}}</p>
+                                <p><strong>Your API Key:</strong> <code class="bg-black/50 px-2 py-1 rounded text-cyan-300">${{data.api_key}}</code></p>
+                                <p class="text-xs text-gray-400">📬 A welcome email has been simulated and sent to <b>${{email}}</b>.</p>
                             </div>
                         `;
                         document.getElementById('api_key').value = data.api_key;
                     }} else {{
-                        document.getElementById('trial-result').innerHTML = `<p class="text-red-400 text-sm">${data.detail}</p>`;
+                        document.getElementById('trial-result').innerHTML = `<p class="text-red-400 text-sm">${{data.detail}}</p>`;
                     }}
                 }});
             }}
 
-            // Fraud Form Handler
             document.getElementById('fraud-form').addEventListener('submit', async (e) => {{
                 e.preventDefault();
                 const payload = {{
@@ -247,7 +254,6 @@ def public_dashboard(request: Request):
                     document.getElementById('out-status').className = "text-2xl font-bold " + (data.status === 'BLOCKED' ? 'text-red-500' : data.status === 'REVIEW' ? 'text-yellow-400' : 'text-emerald-400');
                     document.getElementById('out-score').innerText = data.risk_score + '%';
 
-                    // Add to table
                     const table = document.getElementById('audit-table');
                     if(table.innerHTML.includes('No transactions')) table.innerHTML = '';
                     table.insertAdjacentHTML('afterbegin', `
@@ -262,7 +268,7 @@ def public_dashboard(request: Request):
                 }} else {{
                     alert(data.detail);
                 }}
-            }));
+            }});
         </script>
     </body>
     </html>
@@ -282,7 +288,6 @@ def claim_trial(request: Request, email: str = Form(...)):
             detail="⚠️ Free trial already claimed from this network/device IP address. Please upgrade to Pro!",
         )
 
-    # Generate Trial API Key
     trial_key = "ZG-TRIAL-" + secrets.token_hex(8)
     expiry = datetime.utcnow() + timedelta(days=3)
 
@@ -293,11 +298,6 @@ def claim_trial(request: Request, email: str = Form(...)):
         "ip": client_ip,
     }
     IP_TRIAL_TRACKER[client_ip] = trial_key
-
-    # Simulated Email Dispatch Notice
-    welcome_msg = (
-        f"Hello! Your 3-Day Trial Key has been successfully generated."
-    )
 
     return {
         "success": True,
@@ -329,7 +329,6 @@ def analyze_transaction(data: FraudCheckRequest):
             detail="⏳ Your 3-day free trial has expired. Please upgrade via the pricing section.",
         )
 
-    # Heuristic Risk Calculation
     score = 15.0
     if data.amount > 5000:
         score += 45.0
