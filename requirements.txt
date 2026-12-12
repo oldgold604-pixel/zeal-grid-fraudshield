@@ -4,3 +4,5 @@ pydantic
 stripe
 razorpay
 python-multipart
+pyjwt
+sqlalchemy
