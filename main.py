@@ -1,4 +1,3 @@
-# Save as main.py
 from fastapi import FastAPI, Form, Request, HTTPException, Response, Header
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
@@ -13,7 +12,7 @@ import stripe
 import razorpay
 import os
 
-app = FastAPI(title="ZEAL-GRID™ FraudShield", version="10.0.0-MASTERPIECE")
+app = FastAPI(title="ZEAL-GRID™ FraudShield", version="11.0.0-PROD-SMTP")
 
 # Payment Gateway Configuration
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "sk_test_xxx")
@@ -23,7 +22,7 @@ razorpay_client = razorpay.Client(auth=(os.getenv("RAZORPAY_KEY_ID", "rzp_test_x
 ADMIN_PASSWORD = "Shahbaz_Secure_Admin_2026!"
 ACTIVE_SESSIONS = set()
 
-# Official SMTP Configuration
+# OFFICIAL SMTP CONFIGURATION (Shaikh Shahbaz's Zeal-Grid Account)
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 SENDER_EMAIL = "securityzealgrid@gmail.com"
@@ -34,7 +33,7 @@ def _send_email_task(recipient_email: str, api_key: str, plan_name: str, expires
         msg = MIMEMultipart()
         msg['From'] = f"ZEAL-GRID Security <{SENDER_EMAIL}>"
         msg['To'] = recipient_email
-        msg['Subject'] = f"🚀 ZEAL-GRID™ Enterprise Edge Shield Active [{plan_name}]"
+        msg['Subject'] = f" ZEAL-GRID™ Enterprise Edge Shield Active [{plan_name}]"
 
         body = f"""
 Dear Enterprise Partner,
@@ -42,13 +41,13 @@ Dear Enterprise Partner,
 Welcome to ZEAL-GRID™ FraudShield Edge Architecture. Your autonomous sub-5ms heuristic shield is fully operational.
 
 --------------------------------------------------
-🔑 ENTERPRISE API KEY:
+ ENTERPRISE API KEY:
 {api_key}
 --------------------------------------------------
-📋 ASSIGNED PLAN: {plan_name}
+ ASSIGNED PLAN: {plan_name}
 ⏳ ACTIVE UNTIL: {expires_at} UTC
 
-🌐 CLOUD-EDGE PROXY ENDPOINT:
+ CLOUD-EDGE PROXY ENDPOINT:
 POST https://zeal-grid-fraudshield-4.onrender.com/api/v1/edge-protect
 
 Principal Architect: Shaikh Shahbaz
@@ -56,15 +55,15 @@ ZEAL-GRID Global Defense Grid
         """
         msg.attach(MIMEText(body, 'plain'))
 
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=8)
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=10)
         server.starttls()
         clean_pwd = SENDER_PASSWORD.replace(" ", "")
         server.login(SENDER_EMAIL, clean_pwd)
         server.sendmail(SENDER_EMAIL, recipient_email, msg.as_string())
         server.quit()
-        print(f"✅ Edge welcome mail sent to: {recipient_email}")
+        print(f"✅ Edge welcome mail successfully dispatched to: {recipient_email}")
     except Exception as e:
-        print(f"⚠️ SMTP notice (non-fatal): {e}")
+        print(f"⚠️ SMTP delivery notice: {e}")
 
 def send_enterprise_email(recipient_email: str, api_key: str, plan_name: str, expires_at: str):
     t = threading.Thread(target=_send_email_task, args=(recipient_email, api_key, plan_name, expires_at))
@@ -97,6 +96,9 @@ class TransactionPayload(BaseModel):
     is_simulation: Optional[bool] = False
     simulation_type: Optional[str] = "safe"
 
+class CheckoutRequest(BaseModel):
+    plan: str
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request, email_lookup: str = None):
     active_key_data = None
@@ -122,7 +124,7 @@ async def home(request: Request, email_lookup: str = None):
         status_color = "emerald" if is_active else "rose"
         status_text = "ACTIVE KEY" if is_active else "TRIAL EXPIRED"
         
-        key_vault_html = f"""
+        key_vault_html = f\"\"\"
         <div id="keyVaultCard" class="mt-8 p-6 md:p-8 rounded-3xl bg-slate-900/90 border border-{status_color}-500/40 backdrop-blur-2xl shadow-2xl text-left relative overflow-hidden transition-all duration-300">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div class="flex items-center space-x-2">
@@ -143,9 +145,9 @@ async def home(request: Request, email_lookup: str = None):
                 </button>
             </div>
         </div>
-        """
+        \"\"\"
 
-    response_html = f"""
+    response_html = f\"\"\"
     <!DOCTYPE html>
     <html lang="en" class="dark">
     <head>
@@ -155,12 +157,9 @@ async def home(request: Request, email_lookup: str = None):
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
         <style>
-            /* RICH SILICON VALLEY VERCEL/STRIPE THEME (Deep Dark Blue Gradient + Animated Neural Canvas) */
             body {{ font-family: 'Plus Jakarta Sans', sans-serif; background: #030712; color: #f8fafc; scroll-behavior: smooth; }}
             code, pre {{ font-family: 'JetBrains Mono', monospace; }}
-            
             #neuralCanvas {{ position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; background: radial-gradient(circle at 50% 20%, #0c1b33 0%, #030712 70%); }}
-
             #firePerimeter {{ position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 0.25s ease-in-out; }}
             @keyframes firePulseAnimation {{
                 0% {{ box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85), inset 0 0 140px rgba(220, 38, 38, 0.6); }}
@@ -168,75 +167,40 @@ async def home(request: Request, email_lookup: str = None):
                 100% {{ box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85), inset 0 0 140px rgba(220, 38, 38, 0.6); }}
             }}
             .fire-active {{ opacity: 1 !important; animation: firePulseAnimation 0.8s infinite ease-in-out; }}
-
-            .royal-badge {{
-                display: inline-flex; align-items: center; gap: 10px;
-                background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.4);
-                padding: 8px 22px; border-radius: 9999px; box-shadow: 0 0 35px rgba(56, 189, 248, 0.2); backdrop-blur: 16px;
-            }}
+            .royal-badge {{ display: inline-flex; align-items: center; gap: 10px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.4); padding: 8px 22px; border-radius: 9999px; box-shadow: 0 0 35px rgba(56, 189, 248, 0.2); backdrop-blur: 16px; }}
             .badge-beacon {{ width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981; animation: beaconPulse 2s infinite; }}
             @keyframes beaconPulse {{ 0%, 100% {{ transform: scale(0.9); opacity: 0.8; }} 50% {{ transform: scale(1.3); opacity: 1; }} }}
-            
-            .badge-text {{
-                font-size: 11px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase;
-                background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 50%, #f59e0b 100%);
-                -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            }}
-
-            .cyber-card {{
-                background: rgba(11, 19, 35, 0.75);
-                border: 1px solid rgba(56, 189, 248, 0.2);
-                backdrop-filter: blur(24px);
-                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-            }}
-
-            .radar-container {{
-                position: relative; width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center;
-            }}
-            .radar-ring {{
-                position: absolute; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 50%;
-                animation: radarRipple 3s infinite cubic-bezier(0.1, 0.8, 0.3, 1);
-            }}
+            .badge-text {{ font-size: 11px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 50%, #f59e0b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }}
+            .cyber-card {{ background: rgba(11, 19, 35, 0.75); border: 1px solid rgba(56, 189, 248, 0.2); backdrop-filter: blur(24px); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5); }} 
+            .radar-container {{ position: relative; width: 160px; height: 160px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }}
+            .radar-ring {{ position: absolute; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 50%; animation: radarRipple 3s infinite cubic-bezier(0.1, 0.8, 0.3, 1); }}
             .radar-ring:nth-child(2) {{ animation-delay: 1s; }}
             .radar-ring:nth-child(3) {{ animation-delay: 2s; }}
-            @keyframes radarRipple {{
-                0% {{ width: 40px; height: 40px; opacity: 1; }}
-                100% {{ width: 160px; height: 160px; opacity: 0; }}
-            }}
+            @keyframes radarRipple {{ 0% {{ width: 40px; height: 40px; opacity: 1; }} 100% {{ width: 160px; height: 160px; opacity: 0; }} }}
         </style>
     </head>
     <body class="relative overflow-x-hidden selection:bg-cyan-500 selection:text-black">
         <canvas id="neuralCanvas"></canvas>
         <div id="firePerimeter"></div>
-
         <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-5 py-3 rounded-2xl bg-slate-900 border border-cyan-500 text-cyan-300 text-xs font-bold shadow-2xl flex items-center space-x-2 pointer-events-none">
-            <span>📋</span><span id="toastMsg">Action executed!</span>
+            <span></span><span id="toastMsg">Action executed!</span>
         </div>
-
-        <!-- FRAUD ALERT MODAL -->
         <div id="fraudAlertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md hidden opacity-0 transition-all duration-300">
             <div class="max-w-md w-full mx-4 p-8 rounded-3xl bg-slate-900/98 border border-rose-500 shadow-[0_0_60px_rgba(244,63,94,0.6)] text-center relative overflow-hidden">
-                <div class="w-16 h-16 rounded-2xl bg-rose-950/90 border border-rose-500/60 flex items-center justify-center text-3xl mx-auto mb-4 text-rose-400 animate-bounce">🚨</div>
+                <div class="w-16 h-16 rounded-2xl bg-rose-950/90 border border-rose-500/60 flex items-center justify-center text-3xl mx-auto mb-4 text-rose-400 animate-bounce"></div>
                 <h3 class="text-2xl font-black text-white tracking-tight">HOSTILE THREAT INTERCEPTED</h3>
                 <p id="modalAlertDesc" class="text-xs text-rose-300 mt-2 leading-relaxed font-semibold">High-velocity darkweb threat intercepted at edge proxy. Transaction blocked automatically.</p>
-                <button type="button" onclick="closeFraudModal()" class="mt-6 w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-rose-600/40">
-                    ACKNOWLEDGE & CLEAR ALARM
-                </button>
+                <button type="button" onclick="closeFraudModal()" class="mt-6 w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-rose-600/40">ACKNOWLEDGE & CLEAR ALARM</button>
             </div>
         </div>
-
-        <!-- SUCCESS PAYMENT MODAL -->
         <div id="successPaymentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md hidden opacity-0 transition-all duration-300">
             <div class="max-w-md w-full mx-4 p-8 rounded-3xl bg-slate-900/98 border border-emerald-500 shadow-[0_0_60px_rgba(16,185,129,0.5)] text-center relative overflow-hidden">
                 <div class="w-16 h-16 rounded-2xl bg-emerald-950/90 border border-emerald-500/60 flex items-center justify-center text-3xl mx-auto mb-4 text-emerald-400 animate-pulse">✨</div>
                 <h3 class="text-2xl font-black text-white tracking-tight">TRANSACTION VERIFIED & PASSED</h3>
                 <p class="text-xs text-emerald-300 mt-2 leading-relaxed font-semibold">Residential IP signature clean. Heuristic risk score 0.04 (SAFE). Checkout processed successfully!</p>
-                <button type="button" onclick="closeSuccessModal()" class="mt-6 w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-emerald-500/40">
-                    CONTINUE SHOPPING
-                </button>
+                <button type="button" onclick="closeSuccessModal()" class="mt-6 w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-emerald-500/40">CONTINUE SHOPPING</button>
             </div>
         </div>
-
         <nav class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
                 <div class="flex items-center space-x-3.5">
@@ -253,7 +217,6 @@ async def home(request: Request, email_lookup: str = None):
                 </div>
             </div>
         </nav>
-
         <section class="max-w-7xl mx-auto px-6 pt-16 pb-12 text-center relative z-10">
             <div class="flex justify-center mb-6">
                 <div class="royal-badge cursor-default select-none">
@@ -261,15 +224,8 @@ async def home(request: Request, email_lookup: str = None):
                     <span class="badge-text">PRINCIPAL ARCHITECT: SHAIKH SHAHBAZ</span>
                 </div>
             </div>
-
-            <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight">
-                Stop Payment Fraud & Tor Carding <br class="hidden sm:inline">
-                <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Before It Hits Your Bank</span>.
-            </h2>
-            <p class="mt-5 text-slate-300 text-base md:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
-                Autonomous AI shield engineered to detect high-velocity stolen cards and bot attacks in <span class="text-cyan-400 font-bold">sub-5ms</span>. Zero chargebacks. Zero customer friction.
-            </p>
-
+            <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight">Stop Payment Fraud & Tor Carding <br class="hidden sm:inline"><span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Before It Hits Your Bank</span>.</h2>
+            <p class="mt-5 text-slate-300 text-base md:text-lg max-w-2xl mx-auto font-normal leading-relaxed">Autonomous AI shield engineered to detect high-velocity stolen cards and bot attacks in <span class="text-cyan-400 font-bold">sub-5ms</span>. Zero chargebacks. Zero customer friction.</p>
             <div class="mt-12 max-w-xl mx-auto cyber-card p-8 rounded-3xl relative overflow-hidden text-center">
                 <div class="radar-container mb-4">
                     <div class="radar-ring"></div>
@@ -280,36 +236,26 @@ async def home(request: Request, email_lookup: str = None):
                 <h4 class="text-white font-bold text-sm tracking-wide">Autonomous Edge Defense Grid Active</h4>
                 <p class="text-xs text-slate-400 mt-1">Intercepting live transaction vectors in real-time across global nodes.</p>
             </div>
-
-            <!-- Key Access Card -->
             <div id="consoleSection" class="mt-8 max-w-2xl mx-auto p-8 rounded-3xl cyber-card shadow-2xl relative overflow-hidden">
                 <div class="text-left mb-4">
-                    <h3 class="font-bold text-sm tracking-wide text-slate-100 flex items-center space-x-2">
-                        <span class="text-cyan-400">⚡</span>
-                        <span>Enterprise Starter Key & Edge Console</span>
-                    </h3>
-                    <p class="text-xs text-slate-400 mt-1">Enter your work email to generate an instant sandbox API token.</p>
+                    <h3 class="font-bold text-sm tracking-wide text-slate-100 flex items-center space-x-2"><span class="text-cyan-400">⚡</span><span>Enterprise Starter Key & Edge Console</span></h3>
+                    <p class="text-xs text-slate-400 mt-1">Enter your work email to generate an instant sandbox API token & dispatch via SMTP.</p>
                 </div>
-
                 <form action="/access-key" method="POST" class="flex flex-col sm:flex-row gap-3">
                     <input type="email" name="email" required placeholder="architect@company.com" class="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
-                    <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-black font-extrabold text-sm transition-all shadow-xl cursor-pointer">
-                        Access Key Vault
-                    </button>
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-black font-extrabold text-sm transition-all shadow-xl cursor-pointer">Access Key Vault</button>
                 </form>
                 {key_vault_html}
             </div>
         </section>
 
-        <!-- LIVE INTERACTIVE SIMULATOR SECTION -->
-        <section id="simulatorSection" class="max-w-4xl mx-auto px-6 py-16 relative z-10">
+       <section id="simulatorSection" class="max-w-4xl mx-auto px-6 py-16 relative z-10">
             <div class="cyber-card p-8 md:p-10 rounded-3xl shadow-2xl">
                 <div class="text-center mb-8">
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-950 border border-cyan-500/40 text-cyan-400 uppercase tracking-widest">Live Interactive Demo</span>
                     <h3 class="text-3xl font-black text-white mt-3">How to Use & Test the Edge Proxy</h3>
                     <p class="text-xs text-slate-400 mt-2 max-w-xl mx-auto">Test how legitimate customers pass seamlessly versus how automated darkweb carding bots trigger the full-screen siren and alarm.</p>
                 </div>
-
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <div class="p-6 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 flex flex-col justify-between">
                         <div>
@@ -317,23 +263,17 @@ async def home(request: Request, email_lookup: str = None):
                             <h4 class="text-lg font-bold text-white mt-1">Pass-Through Checkout ($45.00)</h4>
                             <p class="text-xs text-slate-400 mt-2">Simulates a clean residential card transaction. Clears in 3.8ms with zero friction.</p>
                         </div>
-                        <button type="button" onclick="runSimulation('safe', 45.00, '172.56.21.89')" class="mt-6 w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer shadow-lg">
-                            ▶ Simulate Safe Payment
-                        </button>
+                        <button type="button" onclick="runSimulation('safe', 45.00, '172.56.21.89')" class="mt-6 w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer shadow-lg">▶ Simulate Safe Payment</button>
                     </div>
-
                     <div class="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 flex flex-col justify-between">
                         <div>
                             <span class="text-xs font-extrabold text-rose-400 uppercase tracking-wider">SCENARIO B: Bot Carding Attack</span>
                             <h4 class="text-lg font-bold text-white mt-1">Hostile Threat ($9,500.00)</h4>
                             <p class="text-xs text-slate-400 mt-2">Simulates a stolen proxy attack. Triggers instant perimeter lockdown & siren.</p>
                         </div>
-                        <button type="button" onclick="runSimulation('fraud', 9500.00, '185.220.101.5')" class="mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-extrabold text-xs cursor-pointer shadow-lg shadow-rose-600/30">
-                            ⚡ Launch Hostile Attack
-                        </button>
+                        <button type="button" onclick="runSimulation('fraud', 9500.00, '185.220.101.5')" class="mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-extrabold text-xs cursor-pointer shadow-lg shadow-rose-600/30">⚡ Launch Hostile Attack</button>
                     </div>
                 </div>
-
                 <div id="simResultCard" class="hidden rounded-2xl bg-slate-950 border border-slate-800 p-6">
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
                         <span id="decisionBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase">ALLOW</span>
@@ -343,8 +283,6 @@ async def home(request: Request, email_lookup: str = None):
                 </div>
             </div>
         </section>
-
-        <!-- PRICING SECTION -->
         <section id="pricingSection" class="max-w-6xl mx-auto px-6 py-16 relative z-10">
             <div class="text-center mb-12">
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 uppercase tracking-widest">Scale Your Defense</span>
@@ -360,7 +298,7 @@ async def home(request: Request, email_lookup: str = None):
                             <li>✓ Sub-5ms AI Threat Classification</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="payWithStripe(49)" class="mt-8 w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs cursor-pointer shadow-lg">Subscribe via Stripe ($49)</button>
+                    <button type="button" onclick="payWithStripe('pro')" class="mt-8 w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs cursor-pointer shadow-lg">Subscribe via Stripe ($49)</button>
                 </div>
                 <div class="cyber-card p-8 rounded-3xl flex flex-col justify-between border-cyan-500/40 relative">
                     <div>
@@ -372,12 +310,10 @@ async def home(request: Request, email_lookup: str = None):
                             <li>✓ Custom Heuristic Rule Engines</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="payWithRazorpay(19900)" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-black font-extrabold text-xs cursor-pointer shadow-lg">Subscribe via Razorpay ($199)</button>
+                    <button type="button" onclick="payWithStripe('enterprise')" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-black font-extrabold text-xs cursor-pointer shadow-lg">Subscribe via Stripe ($199)</button>
                 </div>
             </div>
         </section>
-
-        <!-- FOOTER WITH LEGAL & DISCLAIMER -->
         <footer class="border-t border-slate-800/80 py-12 text-center text-xs text-slate-400 bg-slate-950/90 relative z-10">
             <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-left mb-8">
                 <div>
@@ -400,17 +336,15 @@ async def home(request: Request, email_lookup: str = None):
             </div>
             <div class="max-w-6xl mx-auto px-6 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-[11px]">
                 <p>&copy; {datetime.now().year} ZEAL-GRID™ FraudShield. All rights reserved.</p>
-                <p class="mt-2 sm:mt-0 text-slate-500">Secure Edge Proxy v10.0</p>
+                <p class="mt-2 sm:mt-0 text-slate-500">Secure Edge Proxy v11.0</p>
             </div>
         </footer>
-
         <script>
             let audioCtx = null;
             function initAudio() {{
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
             }}
-
             function playHostileAlarmTone() {{
                 initAudio();
                 try {{
@@ -426,48 +360,39 @@ async def home(request: Request, email_lookup: str = None):
                     osc.start(now); osc.stop(now + 0.4);
                 }} catch (e) {{}}
             }}
-
             function triggerFirePerimeter() {{ document.getElementById('firePerimeter').classList.add('fire-active'); }}
-            function clearFirePerimeter() {{ document.getElementById('firePerimeter').classList.remove('fire-active'); }}
-
+            function clearFirePerimeter() {{ document.getElementById('firePerimeter').classList.remove('fire-active'); }} 
             function showToast(msg) {{
                 const t = document.getElementById('toast');
                 document.getElementById('toastMsg').innerText = msg;
                 t.classList.remove('opacity-0', 'translate-y-20');
                 setTimeout(() => t.classList.add('opacity-0', 'translate-y-20'), 3000);
             }}
-
             function copyTokenToClipboard(token) {{
                 navigator.clipboard.writeText(token).then(() => showToast('Edge Token copied!'));
             }}
-
             function closeFraudModal() {{
                 document.getElementById('fraudAlertModal').classList.add('opacity-0');
                 clearFirePerimeter();
                 setTimeout(() => document.getElementById('fraudAlertModal').classList.add('hidden'), 300);
             }}
-
             function closeSuccessModal() {{
                 document.getElementById('successPaymentModal').classList.add('opacity-0');
                 setTimeout(() => document.getElementById('successPaymentModal').classList.add('hidden'), 300);
             }}
-
             async function runSimulation(simType, amount, userIp) {{
                 initAudio();
                 const token = document.getElementById('clientApiToken') ? document.getElementById('clientApiToken').innerText.trim() : "zg_live_demo_key_9988";
                 const card = document.getElementById('simResultCard');
                 card.classList.remove('hidden');
-
                 const response = await fetch('/api/v1/edge-protect', {{
                     method: 'POST',
                     headers: {{ 'Content-Type': 'application/json', 'X-API-Key': token }},
                     body: JSON.stringify({{ amount: amount, currency: 'USD', user_ip: userIp, is_simulation: true, simulation_type: simType }})
                 }});
-
                 const data = await response.json();
                 document.getElementById('jsonViewer').innerText = JSON.stringify(data, null, 2);
                 const decisionBadge = document.getElementById('decisionBadge');
-                
                 if (data.action === 'ALLOW') {{
                     clearFirePerimeter();
                     decisionBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-950 text-emerald-400 border border-emerald-500/40';
@@ -486,11 +411,24 @@ async def home(request: Request, email_lookup: str = None):
                     setTimeout(() => modal.classList.remove('opacity-0'), 10);
                 }}
             }}
-
-            async function payWithStripe(amount) {{ showToast('Stripe Intent Created (Sandbox Mode)'); }}
-            async function payWithRazorpay(amount) {{ showToast('Razorpay Order Created (Sandbox Mode)'); }}
-
-            // ANIMATED NEURAL PARTICLE CANVAS BACKGROUND
+            async function payWithStripe(planName) {{
+                showToast('Connecting to Stripe Secure Gateway...');
+                try {{
+                    const response = await fetch('/create-checkout-session', {{
+                        method: 'POST',
+                        headers: {{ 'Content-Type': 'application/json' }},
+                        body: JSON.stringify({{ plan: planName }})
+                    }});
+                    const data = await response.json();
+                    if (data.url) {{
+                        window.location.href = data.url;
+                    }} else {{
+                        showToast('Error: ' + (data.detail || 'Could not initiate checkout'));
+                    }}
+                }} catch (err) {{
+                    showToast('Network error connecting to Stripe.');
+                }}
+            }}
             const canvas = document.getElementById('neuralCanvas');
             const ctx = canvas.getContext('2d');
             let width, height, particles = [];
@@ -510,10 +448,9 @@ async def home(request: Request, email_lookup: str = None):
         </script>
     </body>
     </html>
-    """
+    \"\"\"
     return HTMLResponse(content=response_html)
 
-# LEGAL & COMPLIANCE ENDPOINTS
 @app.get("/legal/privacy", response_class=HTMLResponse)
 async def legal_privacy():
     return HTMLResponse(content="""<!DOCTYPE html><html lang='en' class='dark'><head><script src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4'></script></head><body class='bg-[#030712] text-slate-300 p-10 font-sans'><div class='max-w-3xl mx-auto'><a href='/' class='text-cyan-400 text-xs font-bold'>&larr; Back to Home</a><h1 class='text-2xl font-black text-white mt-4 mb-2'>Privacy Policy</h1><p class='text-xs text-slate-500 mb-6'>Last updated: January 2026</p><p class='text-xs leading-relaxed'>ZEAL-GRID™ FraudShield respects your enterprise privacy. We process transaction metadata and IP heuristic signatures strictly for real-time fraud mitigation. No sensitive payment card numbers (PAN) are ever stored on our servers.</p></div></body></html>""")
@@ -546,11 +483,80 @@ async def access_key(request: Request, email: str = Form(...)):
         "expiry_timestamp": expires_datetime.timestamp(), "status": "Active"
     }
     EMAIL_TO_KEY[clean_email] = new_key
+    
     send_enterprise_email(clean_email, new_key, "3-Day Starter Tier", expires_str)
 
     response = RedirectResponse(url=f"/?email_lookup={clean_email}#consoleSection", status_code=303)
     response.set_cookie(key="zg_client_key", value=new_key, max_age=259200)
     return response
+
+@app.post("/create-checkout-session")
+async def create_checkout_session(data: CheckoutRequest):
+    try:
+        plan_name = data.plan.lower()
+        if plan_name == "pro":
+            unit_amount = 4900
+            display_name = "ZEAL-GRID™ FraudShield - Pro Plan ($49)"
+        elif plan_name == "enterprise":
+            unit_amount = 19900
+            display_name = "ZEAL-GRID™ FraudShield - Enterprise Unlimited ($199)"
+        else:
+            raise HTTPException(status_code=400, detail="Invalid plan selected.")
+
+        checkout_session = stripe.checkout.Session.create(
+            payment_method_types=['card'],
+            line_items=[{
+                'price_data': {
+                    'currency': 'usd',
+                    'product_data': {
+                        'name': display_name,
+                    },
+                    'unit_amount': unit_amount,
+                },
+                'quantity': 1,
+            }],
+            mode='payment',
+            success_url='https://zeal-grid-fraudshield-4.onrender.com/success?session_id={CHECKOUT_SESSION_ID}',
+            cancel_url='https://zeal-grid-fraudshield-4.onrender.com/cancel',
+        )
+        return {"url": checkout_session.url}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@app.get("/success", response_class=HTMLResponse)
+async def payment_success(session_id: str):
+    return HTMLResponse(content=f"""
+    <!DOCTYPE html>
+    <html lang="en" class="dark">
+    <head><meta charset="UTF-8"><title>Payment Success | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
+    <body class="bg-[#030712] text-white flex items-center justify-center h-screen font-sans">
+        <div class="bg-slate-900 p-8 rounded-3xl border border-emerald-500/50 max-w-md text-center shadow-2xl">
+            <div class="text-4xl mb-4">✨</div>
+            <h1 class="text-2xl font-black text-emerald-400 mb-2">Payment Successful!</h1>
+            <p class="text-xs text-slate-300 mb-4">Thank you for subscribing to ZEAL-GRID™ FraudShield. Your payment session ID is:</p>
+            <code class="text-[10px] bg-black p-2 rounded text-cyan-400 block mb-6 break-all">{session_id}</code>
+            <a href="/" class="px-6 py-3 bg-emerald-500 text-black font-extrabold rounded-xl text-xs hover:bg-emerald-400 transition-all">Return to Dashboard</a>
+        </div>
+    </body>
+    </html>
+    """)
+
+@app.get("/cancel", response_class=HTMLResponse)
+async def payment_cancel():
+    return HTMLResponse(content="""
+    <!DOCTYPE html>
+    <html lang="en" class="dark">
+    <head><meta charset="UTF-8"><title>Payment Cancelled | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
+    <body class="bg-[#030712] text-white flex items-center justify-center h-screen font-sans">
+        <div class="bg-slate-900 p-8 rounded-3xl border border-rose-500/50 max-w-md text-center shadow-2xl">
+            <div class="text-4xl mb-4">⚠️</div>
+            <h1 class="text-2xl font-black text-rose-400 mb-2">Payment Cancelled</h1>
+            <p class="text-xs text-slate-300 mb-6">The payment process was cancelled. No charges were made to your card.</p>
+            <a href="/" class="px-6 py-3 bg-slate-800 text-white font-extrabold rounded-xl text-xs hover:bg-slate-700 transition-all">Return to Home</a>
+        </div>
+    </body>
+    </html>
+    """)
 
 @app.post("/api/v1/edge-protect")
 async def edge_protect(payload: TransactionPayload, x_api_key: str = Header(None)):
@@ -558,150 +564,7 @@ async def edge_protect(payload: TransactionPayload, x_api_key: str = Header(None
         raise HTTPException(status_code=401, detail="Unauthorized: Invalid Edge API Key.")
     
     key_info = API_KEYS_DB[x_api_key]
-    if payload.simulation_type == "fraud" or payload.amount > 5000.00:
-        fraud_score, risk_level, action = 0.96, "CRITICAL_FRAUD", "BLOCK"
-        msg = "Edge proxy intercepted high-velocity threat. Transaction terminated."
-    else:
-        fraud_score, risk_level, action = 0.04, "VERIFIED_SAFE", "ALLOW"
-        msg = "Edge proxy verified clean residential signature."
+    if payload.simulation_type == "fraud" or payload.amount > 5000.00: fraud_score, risk_level, action = 0.96, "CRITICAL_FRAUD", "BLOCK" msg = "Edge proxy intercepted high-velocity threat. Transaction terminated." else: fraud_score, risk_level, action = 0.04, "VERIFIED_SAFE", "ALLOW" msg = "Edge proxy verified clean residential signature." trx_id = f"TRX-{secrets.token_hex(3).upper()}" TELEMETRY_LOGS.insert(0, {"id": trx_id, "ip": payload.user_ip, "score": f"{fraud_score} ({risk_level})", "status": "Blocked" if action == "BLOCK" else "Allowed", "time": "Just now"}) return { "status": "success", "proxy_mode": "Cloudflare-Edge-v11.0", "transaction_id": trx_id, "fraud_score": fraud_score, "risk_level": risk_level, "action": action, "engine_latency_ms": 3.8, "account_holder": key_info["email"], "message": msg } @app.post("/admin/generate-key") async def admin_generate_key(request: Request, client_email: str = Form(...)): if request.cookies.get("admin_session") not in ACTIVE_SESSIONS: return RedirectResponse(url="/admin/dashboard", status_code=303) clean_email = client_email.lower().strip() new_key = f"zg_live_{secrets.token_hex(12)}" expires_str = (datetime.now() + timedelta(days=365)).strftime("%Y-%m-%d %H:%M") API_KEYS_DB[new_key] = { "email": clean_email, "ip": "Admin Generated", "plan": "Enterprise Unlimited Tier", "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "expires_at": expires_str, "expiry_timestamp": (datetime.now() + timedelta(days=365)).timestamp(), "status": "Active" } EMAIL_TO_KEY[clean_email] = new_key send_enterprise_email(clean_email, new_key, "Enterprise Unlimited Tier", expires_str) return RedirectResponse(url="/admin/dashboard", status_code=303) @app.get("/admin/dashboard", response_class=HTMLResponse) async def admin_dashboard(request: Request): if request.cookies.get("admin_session") not in ACTIVE_SESSIONS: return await admin_login_page() keys_rows = "".join([f"<tr class='border-b border-slate-800'><td class='py-3 px-4 font-mono text-cyan-400'>{k}</td><td class='py-3 px-4'>{v['email']}</td><td class='py-3 px-4'>{v['plan']}</td><td class='py-3 px-4'>{v['expires_at']}</td><td class='py-3 px-4 text-emerald-400 font-bold'>Active</td></tr>" for k, v in API_KEYS_DB.items()]) telemetry_rows = "".join([f"<tr class='border-b border-slate-800'><td class='py-3 px-4 font-mono'>{t['id']}</td><td class='py-3 px-4'>{t['ip']}</td><td class='py-3 px-4'>{t['score']}</td><td class='py-3 px-4'>{t['status']}</td></tr>" for t in TELEMETRY_LOGS[:6]]) return HTMLResponse(content=f""" <!DOCTYPE html> <html lang="en" class="dark"> <head><meta charset="UTF-8"><title>Sovereign Admin Portal | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head> <body class="bg-[#030712] text-slate-100 min-h-screen p-6 md:p-10 font-sans"> <div class="max-w-7xl mx-auto"> <div class="flex justify-between items-center mb-8 pb-6 border-b border-slate-800"> <div> <h1 class="text-xl font-black text-cyan-400 tracking-wider">SOVEREIGN ADMIN PORTAL</h1> <p class="text-xs text-slate-400">Authorized Master: Shaikh Shahbaz (SMTP Active)</p> </div> <div class="flex items-center space-x-4"> <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 shadow-md">&larr; Back to Landing</a> <a href="/admin/logout" class="px-4 py-2 bg-rose-950/80 border border-rose-500/30 text-rose-300 rounded-xl text-xs font-bold hover:bg-rose-900/80">Logout</a> </div> </div> <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10"> <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl"> <p class="text-xs uppercase font-extrabold text-slate-400">Active Enterprise Keys</p> <h3 class="text-3xl font-black text-white mt-2">{len(API_KEYS_DB)}</h3> </div> <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl"> <p class="text-xs uppercase font-extrabold text-slate-400">Blocked Threats (24h)</p> <h3 class="text-3xl font-black text-rose-400 mt-2">1,428</h3> </div> <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl"> <p class="text-xs uppercase font-extrabold text-slate-400">SMTP Server Status</p> <h3 class="text-3xl font-black text-emerald-400 mt-2">Connected</h3> </div> </div> <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl mb-10"> <h3 class="font-bold text-xs uppercase tracking-wider text-cyan-400 mb-3">⚡ Manual Enterprise Key Generation & Email Dispatch</h3> <form action="/admin/generate-key" method="POST" class="flex flex-col sm:flex-row gap-3"> <input type="email" name="client_email" required placeholder="Client business email..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500"> <button type="submit" class="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold rounded-xl text-xs cursor-pointer shadow-lg">Generate & Email Key</button> </form> </div> <div class="grid grid-cols-1 lg:grid-cols-2 gap-8"> <div> <h3 class="font-bold text-sm mb-4 text-slate-200">Issued Enterprise API Keys</h3> <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden"> <table class="w-full text-left text-xs"> <tr class="bg-slate-950 text-slate-400 border-b border-slate-800"><th class="p-3">API KEY</th><th class="p-3">CLIENT EMAIL</th><th class="p-3">PLAN</th><th class="p-3">EXPIRES</th><th class="p-3">STATUS</th></tr> {keys_rows} </table> </div> </div> <div>
+<h3 class="font-bold text-sm mb-4 text-slate-200">Real-Time Edge Telemetry</h3> <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden"> <table class="w-full text-left text-xs"> <tr class="bg-slate-950 text-slate-400 border-b border-slate-800"><th class="p-3">ID</th><th class="p-3">IP</th><th class="p-3">SCORE</th><th class="p-3">STATUS</th></tr> {telemetry_rows} </table> </div> </div> </div> </div> </body> </html> """) async def admin_login_page(error: str = None): err = f'<p class="text-rose-400 text-xs mt-3">{error}</p>' if error else '' return HTMLResponse(content=f""" <!DOCTYPE html> <html lang="en" class="dark"> <head><meta charset="UTF-8"><title>Admin Authentication | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head> <body class="bg-[#030712] text-white flex items-center justify-center h-screen font-sans"> <div class="absolute top-6 left-6"> <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 shadow-md">&larr; Back to Landing</a> </div> <form action="/admin/login" method="POST" class="bg-slate-900/90 p-8 rounded-3xl border border-slate-800 w-96 text-center shadow-2xl backdrop-blur-xl"> <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-black text-lg mx-auto mb-4"></div> <h2 class="text-xl font-black tracking-tight text-white mb-1">Admin Command Center</h2> <p class="text-xs text-slate-400 mb-6">Enter master security credentials to authenticate.</p> <input type="password" name="password" required placeholder="Master Password..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-sm mb-4 text-white focus:outline-none focus:border-cyan-500"><br> <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-black font-extrabold rounded-xl text-xs cursor-pointer shadow-lg">Authenticate Session</button> {err} </form> </body> </html> """) @app.post("/admin/login") async def admin_login(password: str = Form(...)): if password == ADMIN_PASSWORD: token = secrets.token_hex(16) ACTIVE_SESSIONS.add(token) res = RedirectResponse(url="/admin/dashboard", status_code=303) res.set_cookie(key="admin_session", value=token) return res return await admin_login_page(error="Invalid Password! Access Denied.") @app.get("/admin/logout") async def admin_logout(): res = RedirectResponse(url="/admin/dashboard", status_code=303) res.delete_cookie("admin_session") return res
+ 
 
-    trx_id = f"TRX-{secrets.token_hex(3).upper()}"
-    TELEMETRY_LOGS.insert(0, {"id": trx_id, "ip": payload.user_ip, "score": f"{fraud_score} ({risk_level})", "status": "Blocked" if action == "BLOCK" else "Allowed", "time": "Just now"})
-
-    return {
-        "status": "success", "proxy_mode": "Cloudflare-Edge-v10.0", "transaction_id": trx_id,
-        "fraud_score": fraud_score, "risk_level": risk_level, "action": action,
-        "engine_latency_ms": 3.8, "account_holder": key_info["email"], "message": msg
-    }
-
-@app.post("/admin/generate-key")
-async def admin_generate_key(request: Request, client_email: str = Form(...)):
-    if request.cookies.get("admin_session") not in ACTIVE_SESSIONS:
-        return RedirectResponse(url="/admin/dashboard", status_code=303)
-    
-    clean_email = client_email.lower().strip()
-    new_key = f"zg_live_{secrets.token_hex(12)}"
-    expires_str = (datetime.now() + timedelta(days=365)).strftime("%Y-%m-%d %H:%M")
-    
-    API_KEYS_DB[new_key] = {
-        "email": clean_email, "ip": "Admin Generated", "plan": "Enterprise Unlimited Tier",
-        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "expires_at": expires_str,
-        "expiry_timestamp": (datetime.now() + timedelta(days=365)).timestamp(), "status": "Active"
-    }
-    EMAIL_TO_KEY[clean_email] = new_key
-    send_enterprise_email(clean_email, new_key, "Enterprise Unlimited Tier", expires_str)
-    return RedirectResponse(url="/admin/dashboard", status_code=303)
-
-@app.get("/admin/dashboard", response_class=HTMLResponse)
-async def admin_dashboard(request: Request):
-    if request.cookies.get("admin_session") not in ACTIVE_SESSIONS:
-        return await admin_login_page()
-
-    keys_rows = "".join([f"<tr class='border-b border-slate-800'><td class='py-3 px-4 font-mono text-cyan-400'>{k}</td><td class='py-3 px-4'>{v['email']}</td><td class='py-3 px-4'>{v['plan']}</td><td class='py-3 px-4'>{v['expires_at']}</td><td class='py-3 px-4 text-emerald-400 font-bold'>Active</td></tr>" for k, v in API_KEYS_DB.items()])
-    telemetry_rows = "".join([f"<tr class='border-b border-slate-800'><td class='py-3 px-4 font-mono'>{t['id']}</td><td class='py-3 px-4'>{t['ip']}</td><td class='py-3 px-4'>{t['score']}</td><td class='py-3 px-4'>{t['status']}</td></tr>" for t in TELEMETRY_LOGS[:6]])
-
-    return HTMLResponse(content=f"""
-    <!DOCTYPE html>
-    <html lang="en" class="dark">
-    <head><meta charset="UTF-8"><title>Sovereign Admin Portal | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
-    <body class="bg-[#030712] text-slate-100 min-h-screen p-6 md:p-10 font-sans">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex justify-between items-center mb-8 pb-6 border-b border-slate-800">
-                <div>
-                    <h1 class="text-xl font-black text-cyan-400 tracking-wider">SOVEREIGN ADMIN PORTAL</h1>
-                    <p class="text-xs text-slate-400">Authorized Master: Shaikh Shahbaz</p>
-                </div>
-                <div class="flex items-center space-x-4">
-                    <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 shadow-md">&larr; Back to Landing</a>
-                    <a href="/admin/logout" class="px-4 py-2 bg-rose-950/80 border border-rose-500/30 text-rose-300 rounded-xl text-xs font-bold hover:bg-rose-900/80">Logout</a>
-                </div>
-            </div>
-
-            <!-- Metrics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
-                    <p class="text-xs uppercase font-extrabold text-slate-400">Active Enterprise Keys</p>
-                    <h3 class="text-3xl font-black text-white mt-2">{len(API_KEYS_DB)}</h3>
-                </div>
-                <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
-                    <p class="text-xs uppercase font-extrabold text-slate-400">Blocked Threats (24h)</p>
-                    <h3 class="text-3xl font-black text-rose-400 mt-2">1,428</h3>
-                </div>
-                <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl">
-                    <p class="text-xs uppercase font-extrabold text-slate-400">System Health</p>
-                    <h3 class="text-3xl font-black text-emerald-400 mt-2">100% Green</h3>
-                </div>
-            </div>
-
-            <!-- Manual Key Generation Form -->
-            <div class="p-6 rounded-3xl bg-slate-900/80 border border-slate-800 backdrop-blur-xl mb-10">
-                <h3 class="font-bold text-xs uppercase tracking-wider text-cyan-400 mb-3">⚡ Manual Enterprise Key Generation</h3>
-                <form action="/admin/generate-key" method="POST" class="flex flex-col sm:flex-row gap-3">
-                    <input type="email" name="client_email" required placeholder="Client business email..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
-                    <button type="submit" class="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold rounded-xl text-xs cursor-pointer shadow-lg">Generate Key Now</button>
-                </form>
-            </div>
-
-            <!-- Tables Section -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div>
-                    <h3 class="font-bold text-sm mb-4 text-slate-200">Issued Enterprise API Keys</h3>
-                    <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden">
-                        <table class="w-full text-left text-xs">
-                            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800"><th class="p-3">API KEY</th><th class="p-3">CLIENT EMAIL</th><th class="p-3">PLAN</th><th class="p-3">EXPIRES</th><th class="p-3">STATUS</th></tr>
-                            {keys_rows}
-                        </table>
-                    </div>
-                </div>
-                <div>
-                    <h3 class="font-bold text-sm mb-4 text-slate-200">Real-Time Edge Telemetry</h3>
-                    <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden">
-                        <table class="w-full text-left text-xs">
-                            <tr class="bg-slate-950 text-slate-400 border-b border-slate-800"><th class="p-3">ID</th><th class="p-3">IP</th><th class="p-3">SCORE</th><th class="p-3">STATUS</th></tr>
-                            {telemetry_rows}
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </body>
-    </html>
-    """)
-
-async def admin_login_page(error: str = None):
-    err = f'<p class="text-rose-400 text-xs mt-3">{error}</p>' if error else ''
-    return HTMLResponse(content=f"""
-    <!DOCTYPE html>
-    <html lang="en" class="dark">
-    <head><meta charset="UTF-8"><title>Admin Authentication | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
-    <body class="bg-[#030712] text-white flex items-center justify-center h-screen font-sans">
-        <div class="absolute top-6 left-6">
-            <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 shadow-md">&larr; Back to Landing</a>
-        </div>
-        <form action="/admin/login" method="POST" class="bg-slate-900/90 p-8 rounded-3xl border border-slate-800 w-96 text-center shadow-2xl backdrop-blur-xl">
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400 font-black text-lg mx-auto mb-4">🔐</div>
-            <h2 class="text-xl font-black tracking-tight text-white mb-1">Admin Command Center</h2>
-            <p class="text-xs text-slate-400 mb-6">Enter master security credentials to authenticate.</p>
-            <input type="password" name="password" required placeholder="Master Password..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-sm mb-4 text-white focus:outline-none focus:border-cyan-500"><br>
-            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-black font-extrabold rounded-xl text-xs cursor-pointer shadow-lg">Authenticate Session</button>
-            {err}
-        </form>
-    </body>
-    </html>
-    """)
-
-@app.post("/admin/login")
-async def admin_login(password: str = Form(...)):
-    if password == ADMIN_PASSWORD:
-        token = secrets.token_hex(16)
-        ACTIVE_SESSIONS.add(token)
-        res = RedirectResponse(url="/admin/dashboard", status_code=303)
-        res.set_cookie(key="admin_session", value=token)
-        return res
-    return await admin_login_page(error="Invalid Password! Access Denied.")
-
-@app.get("/admin/logout")
-async def admin_logout():
-    res = RedirectResponse(url="/admin/dashboard", status_code=303)
-    res.delete_cookie("admin_session")
-    return res
