@@ -2,14 +2,73 @@ from fastapi import FastAPI, Form, Request, HTTPException, Response, Header
 from fastapi.responses import HTMLResponse, RedirectResponse
 from datetime import datetime, timedelta
 import secrets
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
-app = FastAPI(title="ZEAL-GRID™ FraudShield", version="4.0.0")
+app = FastAPI(title="ZEAL-GRID™ FraudShield", version="4.5.0")
 
 # Sovereign Security Credentials & State
 ADMIN_PASSWORD = "Shahbaz_Secure_Admin_2026!"
 FAILED_ATTEMPTS = {}
 BLOCKED_IPS = set()
 ACTIVE_SESSIONS = set()
+
+# Official SMTP Configuration
+SMTP_SERVER = "smtp.gmail.com"
+SMTP_PORT = 587
+SENDER_EMAIL = "securityzealgrid@gmail.com"
+SENDER_PASSWORD = "zpsb hrlo puqa ucmf"
+
+def send_enterprise_email(recipient_email: str, api_key: str, plan_name: str):
+    try:
+        msg = MIMEMultipart()
+        msg['From'] = f"ZEAL-GRID Security <{SENDER_EMAIL}>"
+        msg['To'] = recipient_email
+        msg['Subject'] = f"🚀 Your ZEAL-GRID™ FraudShield API Key [{plan_name}]"
+
+        body = f"""
+Dear Enterprise Partner,
+
+Welcome to ZEAL-GRID™ FraudShield! We are thrilled to empower your platform with sub-10ms autonomous AI heuristics and real-time fraud defense.
+
+Your dedicated Enterprise API Key has been successfully generated and allocated under your selected plan.
+
+--------------------------------------------------
+🔑 YOUR API KEY:
+{api_key}
+--------------------------------------------------
+📋 ASSIGNED PLAN: {plan_name}
+
+⚡ HOW TO USE IN YOUR APPLICATION:
+Integrate our fraud defense gateway into your checkout or payment pipeline using the following HTTP request:
+
+Endpoint: POST https://zeal-grid-fraudshield.onrender.com/api/v1/verify-fraud
+Header:   X-API-Key: {api_key}
+Payload:  {{ "amount": 250.00, "currency": "USD", "user_ip": "192.168.1.55" }}
+
+Response Evaluation:
+- Risk Score < 0.3 -> ALLOW (Safe transaction)
+- Risk Score > 0.8 -> BLOCK (Autonomous fraud block)
+
+If you have any questions or require custom infrastructure scaling, feel free to reach out directly.
+
+Securing the digital economy together,
+— Shaikh Shahbaz
+Principal Architect & Founder, ZEAL-GRID™ FraudShield
+        """
+        msg.attach(MIMEText(body, 'plain'))
+
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server.starttls()
+        # Remove spaces from app password just in case
+        clean_pwd = SENDER_PASSWORD.replace(" ", "")
+        server.login(SENDER_EMAIL, clean_pwd)
+        server.sendmail(SENDER_EMAIL, recipient_email, msg.as_string())
+        server.quit()
+        print(f"✅ Enterprise email successfully sent to {recipient_email}")
+    except Exception as e:
+        print(f"⚠️ Email dispatch error: {e}")
 
 # In-memory storage for enterprise keys, plans and telemetry
 API_KEYS_DB = {
@@ -34,7 +93,7 @@ async def home(request: Request, generated_key: str = None, error: str = None):
     if generated_key:
         key_display_html = f"""
         <div class="mt-6 p-6 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 backdrop-blur-xl shadow-2xl text-left">
-            <p class="text-xs uppercase tracking-wider font-bold text-emerald-400">🎉 Enterprise API Key & Integration Package Generated!</p>
+            <p class="text-xs uppercase tracking-wider font-bold text-emerald-400">🎉 Enterprise API Key Generated & Email Dispatched!</p>
             <div class="mt-3 flex items-center justify-between bg-black/80 px-4 py-3 rounded-xl border border-emerald-500/30">
                 <code class="text-emerald-400 font-mono text-xs md:text-sm">{generated_key}</code>
                 <span class="text-xs text-emerald-300 bg-emerald-900/50 px-2.5 py-1 rounded-lg">Active Key</span>
@@ -45,7 +104,7 @@ async def home(request: Request, generated_key: str = None, error: str = None):
                 <p class="mt-1 text-slate-400">Headers: <span class="text-white">X-API-Key: {generated_key}</span></p>
                 <p class="mt-1 text-slate-400">Payload: <span class="text-white">{{"amount": 150.00, "currency": "USD", "user_ip": "192.168.1.10"}}</span></p>
             </div>
-            <p class="mt-3 text-xs text-slate-400">Save this key and integration guide securely.</p>
+            <p class="mt-3 text-xs text-slate-400">Check your inbox for the official welcome guide and API credentials.</p>
         </div>
         """
     elif error:
@@ -132,7 +191,7 @@ async def home(request: Request, generated_key: str = None, error: str = None):
                 <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md">
                     <div class="w-10 h-10 rounded-xl bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold mb-4">1</div>
                     <h4 class="font-bold text-slate-200 mb-1">Get API Key</h4>
-                    <p class="text-xs text-slate-400 leading-relaxed">Request your enterprise key via our instant generator or contact admin for custom tier allocation.</p>
+                    <p class="text-xs text-slate-400 leading-relaxed">Request your enterprise key via instant generator or admin portal. Receive instant credentials via email.</p>
                 </div>
                 <div class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 backdrop-blur-md">
                     <div class="w-10 h-10 rounded-xl bg-indigo-950 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold mb-4">2</div>
@@ -156,31 +215,6 @@ async def home(request: Request, generated_key: str = None, error: str = None):
      -H <span class="text-emerald-400">"Content-Type: application/json"</span> \\
      -H <span class="text-emerald-400">"X-API-Key: zg_live_your_api_key_here"</span> \\
      -d <span class="text-amber-300">'{{"amount": 250.00, "currency": "USD", "user_ip": "192.168.1.55"}}'</span></pre>
-                </div>
-            </div>
-        </section>
-
-        <!-- Features Grid -->
-        <section class="max-w-7xl mx-auto px-6 py-20 border-t border-slate-900/80 relative z-10">
-            <div class="text-center mb-16">
-                <h3 class="text-xs uppercase tracking-widest text-cyan-400 font-bold mb-2">Architectural Superiority</h3>
-                <h2 class="text-3xl md:text-4xl font-extrabold tracking-tight">How ZEAL-GRID Protects Your Business</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="p-8 rounded-3xl bg-slate-900/50 border border-slate-800/80 hover:border-cyan-500/50 transition-all group backdrop-blur-xl shadow-xl">
-                    <div class="w-12 h-12 rounded-2xl bg-cyan-950/80 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl font-bold mb-6 group-hover:scale-110 transition-transform shadow-lg shadow-cyan-500/20">⚡</div>
-                    <h4 class="text-lg font-bold text-slate-100 mb-2">Sub-10ms Velocity Checks</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">Lightning-fast heuristic evaluation pipelines engineered to inspect payment payloads without adding latency to user checkouts.</p>
-                </div>
-                <div class="p-8 rounded-3xl bg-slate-900/50 border border-slate-800/80 hover:border-indigo-500/50 transition-all group backdrop-blur-xl shadow-xl">
-                    <div class="w-12 h-12 rounded-2xl bg-indigo-950/80 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl font-bold mb-6 group-hover:scale-110 transition-transform shadow-lg shadow-indigo-500/20">🛡️</div>
-                    <h4 class="text-lg font-bold text-slate-100 mb-2">Autonomous Neural Heuristics</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">Continuous behavioral anomaly detection that automatically adapts to newly emerged vector attacks and fraudulent syndicates.</p>
-                </div>
-                <div class="p-8 rounded-3xl bg-slate-900/50 border border-slate-800/80 hover:border-teal-500/50 transition-all group backdrop-blur-xl shadow-xl">
-                    <div class="w-12 h-12 rounded-2xl bg-teal-950/80 border border-teal-500/30 flex items-center justify-center text-teal-400 text-xl font-bold mb-6 group-hover:scale-110 transition-transform shadow-lg shadow-teal-500/20">📊</div>
-                    <h4 class="text-lg font-bold text-slate-100 mb-2">Command Center Telemetry</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">Granular oversight dashboards providing instant insights into blocked transaction signatures, risk scores, and audit trails.</p>
                 </div>
             </div>
         </section>
@@ -216,7 +250,6 @@ async def home(request: Request, generated_key: str = None, error: str = None):
 
             function animate() {{
                 ctx.clearRect(0, 0, width, height);
-                // Classic standard fintech deep gradient tone
                 const gradient = ctx.createLinearGradient(0, 0, width, height);
                 gradient.addColorStop(0, '#020617');
                 gradient.addColorStop(0.5, '#070b19');
@@ -269,13 +302,19 @@ async def generate_key(email: str = Form(...)):
         return await home(None, error="Please provide a valid business email address.")
     
     new_key = f"zg_live_{secrets.token_hex(12)}"
+    plan_name = "3-Day Free Trial Tier"
+    
     API_KEYS_DB[new_key] = {
         "email": email,
-        "plan": "3-Day Free Trial Tier",
+        "plan": plan_name,
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "expires_at": (datetime.now() + timedelta(days=3)).strftime("%Y-%m-%d %H:%M"),
         "status": "Active"
     }
+    
+    # Trigger Real Email
+    send_enterprise_email(email, new_key, plan_name)
+    
     return await home(None, generated_key=new_key)
 
 @app.get("/admin/dashboard", response_class=HTMLResponse)
@@ -370,7 +409,7 @@ async def admin_dashboard(request: Request):
             <div class="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 mb-10 shadow-xl">
                 <h3 class="font-bold text-sm text-slate-200 mb-4 flex items-center space-x-2">
                     <span>⚡</span>
-                    <span>Manual Enterprise Key Generation & Plan Allocation</span>
+                    <span>Manual Enterprise Key Generation & Email Dispatch</span>
                 </h3>
                 <form action="/admin/generate-manual-key" method="POST" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <input type="email" name="admin_email" required placeholder="Client business email..." class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
@@ -379,7 +418,7 @@ async def admin_dashboard(request: Request):
                         <option value="30-Day Pro Scale Tier">30-Day Pro Scale Tier</option>
                         <option value="Enterprise Unlimited Tier">Enterprise Unlimited Tier</option>
                     </select>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition-all cursor-pointer">Generate Key & Guide</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs transition-all cursor-pointer">Generate Key & Mail Guide</button>
                 </form>
             </div>
 
@@ -464,7 +503,6 @@ async def admin_login_page(error: str = None):
 @app.post("/admin/login", response_class=HTMLResponse)
 async def admin_login(request: Request, password: str = Form(...)):
     client_ip = request.client.host
-    
     if client_ip in BLOCKED_IPS:
         return RedirectResponse(url="/admin/dashboard", status_code=303)
 
@@ -472,18 +510,15 @@ async def admin_login(request: Request, password: str = Form(...)):
         FAILED_ATTEMPTS[client_ip] = 0
         token = secrets.token_hex(16)
         ACTIVE_SESSIONS.add(token)
-        
         response = RedirectResponse(url="/admin/dashboard", status_code=303)
         response.set_cookie(key="admin_session", value=token, httponly=True)
         return response
     else:
         FAILED_ATTEMPTS[client_ip] = FAILED_ATTEMPTS.get(client_ip, 0) + 1
         attempts_left = 3 - FAILED_ATTEMPTS[client_ip]
-        
         if FAILED_ATTEMPTS[client_ip] >= 3:
             BLOCKED_IPS.add(client_ip)
             return RedirectResponse(url="/admin/dashboard", status_code=303)
-            
         return await admin_login_page(error=f"⚠️ Invalid Password! {attempts_left} attempt(s) remaining before permanent IP lockout.")
 
 @app.get("/admin/logout", response_class=HTMLResponse)
@@ -511,6 +546,9 @@ async def admin_generate_manual_key(request: Request, admin_email: str = Form(..
             "expires_at": (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M"),
             "status": "Active"
         }
+        # Trigger Real Email from official sender
+        send_enterprise_email(admin_email, new_key, plan_tier)
+        
     return await admin_dashboard(request)
 
 @app.post("/api/v1/verify-fraud")
