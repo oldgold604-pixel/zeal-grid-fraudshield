@@ -4,14 +4,14 @@ import stripe
 
 app = Flask(__name__)
 
-# Keys environment variables se uthayenge (Render par set karni hongi)
+# Keys environment variables se uthayenge
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "sk_test_dummy")
 RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "rzp_test_dummy")
 RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "dummy_secret")
 
 stripe.api_key = STRIPE_SECRET_KEY
 
-# Clean aur compact HTML template taaki koi triple-quote syntax error na aaye
+# Clean HTML Template
 HTML_TEMPLATE = """
 <!DOCTYPE html>
 <html lang="en">
@@ -77,7 +77,7 @@ HTML_TEMPLATE = """
 
 
 @app.route("/")
-index():  # type: ignore
+def index():
     return render_template_string(
         HTML_TEMPLATE,
         razorpay_key=RAZORPAY_KEY_ID,
@@ -86,13 +86,12 @@ index():  # type: ignore
 
 
 @app.route("/create-razorpay-order", methods=["POST"])
-create_razorpay_order():  # type: ignore
-    # Dummy amount in paise (₹500.00)
+def create_razorpay_order():
     return jsonify({"order_id": "order_dummy_12345", "amount": 50000})
 
 
 @app.route("/create-stripe-session", methods=["POST"])
-create_stripe_session():  # type: ignore
+def create_stripe_session():
     try:
         session = stripe.checkout.Session.create(
             payment_method_types=["card"],
