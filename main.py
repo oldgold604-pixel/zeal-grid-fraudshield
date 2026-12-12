@@ -13,7 +13,7 @@ import stripe
 import razorpay
 import os
 
-app = FastAPI(title="ZEAL-GRID™ FraudShield", version="6.5.0-REVENUE-EDITION")
+app = FastAPI(title="ZEAL-GRID™ FraudShield", version="7.0.0-MASTER-EDITION")
 
 # Payment Gateway Configuration
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "sk_test_xxx")
@@ -86,7 +86,6 @@ API_KEYS_DB = {
     }
 }
 EMAIL_TO_KEY = {"architect@zealgrid.com": "zg_live_demo_key_9988"}
-IP_CREATION_COUNTS = {}
 
 TELEMETRY_LOGS = [
     {"id": "TRX-9012", "ip": "185.220.101.5", "score": "0.96 (HIGH RISK)", "status": "Blocked", "time": "Just now"},
@@ -148,18 +147,6 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                     Copy Key
                 </button>
             </div>
-
-            <div class="mt-4 flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/60">
-                <span>Bound Account: <strong class="text-slate-200">{active_key_data['email']}</strong></span>
-                <span class="text-emerald-400 font-medium">Protected by Cloud-Edge Proxy</span>
-            </div>
-        </div>
-        """
-    elif error:
-        key_vault_html = f"""
-        <div class="mt-6 p-4 rounded-2xl bg-rose-950/80 border border-rose-500/50 text-rose-300 text-left backdrop-blur-xl shadow-2xl">
-            <p class="text-xs uppercase tracking-wider font-bold">⚠️ Access Notice</p>
-            <p class="mt-1 text-sm">{error}</p>
         </div>
         """
 
@@ -176,7 +163,6 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             body {{ font-family: 'Plus Jakarta Sans', sans-serif; background-color: #000000; color: #f8fafc; }}
             code, pre {{ font-family: 'JetBrains Mono', monospace; }}
             canvas {{ position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }}
-            
             #firePerimeter {{ position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 0.25s ease-in-out; }}
             @keyframes firePulseAnimation {{
                 0% {{ box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85), inset 0 0 140px rgba(220, 38, 38, 0.6); }}
@@ -184,12 +170,10 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 100% {{ box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85), inset 0 0 140px rgba(220, 38, 38, 0.6); }}
             }}
             .fire-active {{ opacity: 1 !important; animation: firePulseAnimation 0.8s infinite ease-in-out; }}
-
             .royal-badge {{
                 display: inline-flex; align-items: center; gap: 10px;
                 background: rgba(5, 5, 5, 0.9); border: 1px solid rgba(56, 189, 248, 0.35);
-                padding: 8px 22px; border-radius: 9999px;
-                box-shadow: 0 0 30px rgba(56, 189, 248, 0.15); backdrop-blur: 16px;
+                padding: 8px 22px; border-radius: 9999px; box-shadow: 0 0 30px rgba(56, 189, 248, 0.15); backdrop-blur: 16px;
             }}
             .badge-beacon {{ width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981; animation: beaconPulse 2s infinite; }}
             @keyframes beaconPulse {{ 0%, 100% {{ transform: scale(0.9); opacity: 0.8; }} 50% {{ transform: scale(1.3); opacity: 1; }} }}
@@ -198,16 +182,10 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 50%, #f59e0b 100%);
                 -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             }}
-
-            .cyber-card {{
-                background: rgba(10, 14, 23, 0.75);
-                border: 1px solid rgba(56, 189, 248, 0.15);
-                backdrop-filter: blur(24px);
-            }}
+            .cyber-card {{ background: rgba(10, 14, 23, 0.75); border: 1px solid rgba(56, 189, 248, 0.15); backdrop-filter: blur(24px); }}
         </style>
     </head>
     <body class="relative overflow-x-hidden selection:bg-cyan-500 selection:text-black">
-        
         <canvas id="neuralCanvas"></canvas>
         <div id="firePerimeter"></div>
 
@@ -215,7 +193,6 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             <span>📋</span><span id="toastMsg">Action executed!</span>
         </div>
 
-        <!-- FRAUD ALERT MODAL -->
         <div id="fraudAlertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md hidden opacity-0 transition-all duration-300">
             <div class="max-w-md w-full mx-4 p-8 rounded-3xl bg-slate-900/98 border border-rose-500 shadow-[0_0_60px_rgba(244,63,94,0.5)] text-center relative overflow-hidden">
                 <div class="w-16 h-16 rounded-2xl bg-rose-950/90 border border-rose-500/60 flex items-center justify-center text-3xl mx-auto mb-4 text-rose-400 animate-bounce">🚨</div>
@@ -237,13 +214,12 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <a href="#pricingSection" class="hidden sm:inline-block px-4 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/30 hover:bg-cyan-900/40 text-xs font-bold text-cyan-300 transition-all">Pricing & SaaS</a>
-                    <a href="/admin/dashboard" class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800 hover:bg-slate-800 text-xs font-semibold text-cyan-400 transition-all shadow-lg">Admin Portal</a>
+                    <a href="#pricingSection" class="hidden sm:inline-block px-4 py-2 rounded-xl bg-cyan-950/40 border border-cyan-500/35 text-xs font-bold text-cyan-300 transition-all">Pricing & SaaS</a>
+                    <a href="/admin/dashboard" class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs font-semibold text-cyan-400 transition-all shadow-lg">Admin Portal</a>
                 </div>
             </div>
         </nav>
 
-        <!-- HERO SECTION WITH LIVE ANIMATED RADAR VISUAL -->
         <section class="max-w-7xl mx-auto px-6 pt-16 pb-12 text-center relative z-10">
             <div class="flex justify-center mb-6">
                 <div class="royal-badge cursor-default select-none">
@@ -260,25 +236,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 Autonomous AI shield engineered to detect high-velocity stolen cards and bot attacks in <span class="text-cyan-400 font-bold">sub-5ms</span>. Zero chargebacks. Zero customer friction.
             </p>
 
-            <!-- NEXT-LEVEL LIVE RADAR & TELEMETRY WIDGET -->
-            <div class="mt-10 max-w-3xl mx-auto cyber-card p-6 rounded-3xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6 text-left">
-                <div class="space-y-2">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span class="text-xs uppercase tracking-widest font-extrabold text-emerald-400">Global Edge Node Active</span>
-                    </div>
-                    <h4 class="text-xl font-bold text-white">Live Interception Telemetry</h4>
-                    <p class="text-xs text-slate-400">Inspecting live incoming transactions across Tokyo, Frankfurt & Virginia edge nodes.</p>
-                </div>
-                <div class="bg-black/80 px-5 py-4 rounded-2xl border border-slate-800 font-mono text-xs space-y-1.5 min-w-[260px]">
-                    <div class="flex justify-between text-slate-400"><span>Node Latency:</span><strong class="text-cyan-400">3.8ms</strong></div>
-                    <div class="flex justify-between text-slate-400"><span>Threat Accuracy:</span><strong class="text-emerald-400">99.98%</strong></div>
-                    <div class="flex justify-between text-slate-400"><span>Blocked Today:</span><strong class="text-rose-400">1,429 Attacks</strong></div>
-                </div>
-            </div>
-
-            <!-- Key Access Card -->
-            <div id="consoleSection" class="mt-8 max-w-2xl mx-auto p-8 rounded-3xl cyber-card shadow-2xl relative overflow-hidden">
+            <div id="consoleSection" class="mt-10 max-w-2xl mx-auto p-8 rounded-3xl cyber-card shadow-2xl relative overflow-hidden">
                 <div class="text-left mb-4">
                     <h3 class="font-bold text-sm tracking-wide text-slate-100 flex items-center space-x-2">
                         <span class="text-cyan-400">⚡</span>
@@ -293,224 +251,71 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                         Access Key Vault
                     </button>
                 </form>
-
                 {key_vault_html}
             </div>
         </section>
 
-        <!-- MONETIZATION / PRICING SECTION -->
         <section id="pricingSection" class="max-w-6xl mx-auto px-6 py-16 relative z-10">
             <div class="text-center mb-12">
                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-950 border border-cyan-500/40 text-cyan-400 uppercase tracking-widest">Scale Your Defense</span>
                 <h3 class="text-3xl font-black text-white mt-3">Enterprise SaaS Pricing Plans</h3>
-                <p class="text-xs text-slate-400 mt-1">Deploy high-frequency heuristic proxy protection instantly.</p>
             </div>
-
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                 <div class="cyber-card p-8 rounded-3xl flex flex-col justify-between">
                     <div>
                         <span class="text-xs uppercase font-extrabold text-cyan-400">Pro Scale Tier</span>
                         <div class="text-4xl font-black text-white mt-2">$49<span class="text-xs font-normal text-slate-400">/month</span></div>
-                        <p class="text-xs text-slate-400 mt-2">Ideal for high-growth e-commerce merchants & SaaS apps.</p>
                         <ul class="mt-6 space-y-3 text-xs text-slate-300">
                             <li>✓ Up to 100,000 Edge Requests/mo</li>
                             <li>✓ Sub-5ms AI Threat Classification</li>
-                            <li>✓ Automated Stripe & Razorpay Webhooks</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="payWithStripe(49, 'Pro Scale Tier')" class="mt-8 w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition-all cursor-pointer shadow-lg">
-                        Subscribe via Stripe ($49)
-                    </button>
+                    <button type="button" onclick="payWithStripe(49, 'Pro Scale Tier')" class="mt-8 w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs cursor-pointer">Subscribe via Stripe ($49)</button>
                 </div>
-
                 <div class="cyber-card p-8 rounded-3xl flex flex-col justify-between border-cyan-500/40 relative">
                     <div>
                         <span class="absolute top-6 right-6 px-3 py-1 rounded-full text-[10px] font-black bg-cyan-500 text-black uppercase">POPULAR</span>
                         <span class="text-xs uppercase font-extrabold text-indigo-400">Enterprise Unlimited</span>
                         <div class="text-4xl font-black text-white mt-2">$199<span class="text-xs font-normal text-slate-400">/month</span></div>
-                        <p class="text-xs text-slate-400 mt-2">For high-frequency payment gateways & sovereign ledgers.</p>
                         <ul class="mt-6 space-y-3 text-xs text-slate-300">
                             <li>✓ Unlimited Edge Requests & Bot Defense</li>
                             <li>✓ Custom Heuristic Rule Engines</li>
-                            <li>✓ 24/7 Dedicated Architect Support</li>
                         </ul>
                     </div>
-                    <button type="button" onclick="payWithRazorpay(19900, 'Enterprise Unlimited')" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-black font-extrabold text-xs transition-all cursor-pointer shadow-lg">
-                        Subscribe via Razorpay ($199)
-                    </button>
+                    <button type="button" onclick="payWithRazorpay(19900, 'Enterprise Unlimited')" class="mt-8 w-full py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-cyan-500 text-black font-extrabold text-xs cursor-pointer">Subscribe via Razorpay ($199)</button>
                 </div>
             </div>
         </section>
 
-        <!-- LIVE INTERACTIVE EDGE SIMULATOR -->
-        <section id="simulatorSection" class="max-w-4xl mx-auto px-6 py-12 relative z-10">
-            <div class="cyber-card p-8 md:p-10 rounded-3xl shadow-2xl">
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-800">
-                    <div>
-                        <h3 class="text-2xl font-black text-white">Live Interception Sandbox</h3>
-                        <p class="text-xs text-slate-400">Test legitimate checkout pass-through vs how a darkweb attack triggers the full-screen alarm.</p>
-                    </div>
-                    <div class="bg-black/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center space-x-3">
-                        <span class="text-xs text-slate-400">Active Test Key:</span>
-                        <code id="activeKeyInSim" class="text-xs font-mono text-cyan-400 font-bold">{active_key_string}</code>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                    <div class="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 flex flex-col justify-between">
-                        <div>
-                            <span class="text-xs font-bold text-emerald-400">SCENARIO A: Verified Buyer ($45.00)</span>
-                        </div>
-                        <button type="button" onclick="runSimulation('safe', 45.00, '172.56.21.89')" class="mt-4 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer">
-                            ▶ Simulate Safe Transaction
-                        </button>
-                    </div>
-                    <div class="p-5 rounded-2xl bg-rose-950/20 border border-rose-500/30 flex flex-col justify-between">
-                        <div>
-                            <span class="text-xs font-bold text-rose-400">SCENARIO B: Card Bot Attack ($9,500.00)</span>
-                        </div>
-                        <button type="button" onclick="runSimulation('fraud', 9500.00, '185.220.101.5')" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-extrabold text-xs cursor-pointer">
-                            ⚡ Launch Hostile Edge Attack
-                        </button>
-                    </div>
-                </div>
-
-                <div id="simResultCard" class="hidden rounded-2xl bg-black/90 border border-slate-800 p-6">
-                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
-                        <span id="decisionBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase">ALLOW</span>
-                        <span id="latencyBadge" class="text-xs font-mono text-slate-400">Latency: 4.8ms</span>
-                    </div>
-                    <pre id="jsonViewer" class="text-xs font-mono text-slate-300 bg-black p-4 rounded-xl border border-slate-900 overflow-x-auto"></pre>
-                </div>
-            </div>
-        </section>
-
-        <footer class="border-t border-slate-900 py-10 text-center text-xs text-slate-500 relative z-10 bg-black">
+        <footer class="border-t border-slate-900 py-10 text-center text-xs text-slate-500 bg-black relative z-10">
             <p>&copy; {datetime.now().year} ZEAL-GRID™ FraudShield. Architected & Built by <span class="text-slate-300 font-bold">Shaikh Shahbaz</span>.</p>
         </footer>
 
-        <script src="https://checkout.stripe.com/v2/checkout.js"></script>
-        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
         <script>
-            let audioCtx = null;
-            function initAudio() {{
-                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-            }}
-
-            function playHostileAlarmTone() {{
-                initAudio();
-                try {{
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(900, now);
-                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.4);
-                    gain.gain.setValueAtTime(0.25, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-                    osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.start(now); osc.stop(now + 0.4);
-                }} catch (e) {{}}
-            }}
-
-            function triggerFirePerimeter() {{ document.getElementById('firePerimeter').classList.add('fire-active'); }}
-            function clearFirePerimeter() {{ document.getElementById('firePerimeter').classList.remove('fire-active'); }}
-
             function showToast(msg) {{
                 const t = document.getElementById('toast');
                 document.getElementById('toastMsg').innerText = msg;
                 t.classList.remove('opacity-0', 'translate-y-20');
                 setTimeout(() => t.classList.add('opacity-0', 'translate-y-20'), 3000);
             }}
-
             function copyTokenToClipboard(token) {{
                 navigator.clipboard.writeText(token).then(() => showToast('Edge Token copied!'));
             }}
-
-            function closeFraudModal() {{
-                document.getElementById('fraudAlertModal').classList.add('opacity-0');
-                clearFirePerimeter();
-                setTimeout(() => document.getElementById('fraudAlertModal').classList.add('hidden'), 300);
-            }}
-
-            async function runSimulation(simType, amount, userIp) {{
-                initAudio();
-                const token = document.getElementById('activeKeyInSim').innerText.trim();
-                const card = document.getElementById('simResultCard');
-                card.classList.remove('hidden');
-
-                const response = await fetch('/api/v1/edge-protect', {{
-                    method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json', 'X-API-Key': token }},
-                    body: JSON.stringify({{ amount: amount, currency: 'USD', user_ip: userIp, is_simulation: true, simulation_type: simType }})
-                }});
-
-                const data = await response.json();
-                document.getElementById('jsonViewer').innerText = JSON.stringify(data, null, 2);
-                const decisionBadge = document.getElementById('decisionBadge');
-                
-                if (data.action === 'ALLOW') {{
-                    clearFirePerimeter();
-                    decisionBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-950 text-emerald-400 border border-emerald-500/40';
-                    decisionBadge.innerText = 'EDGE PASSED';
-                    showToast('Verified: Legitimate payment cleared!');
-                }} else {{
-                    decisionBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-rose-950 text-rose-400 border border-rose-500/40 animate-pulse';
-                    decisionBadge.innerText = 'EDGE BLOCKED';
-                    playHostileAlarmTone();
-                    triggerFirePerimeter();
-                    document.getElementById('modalAlertDesc').innerText = data.message;
-                    const modal = document.getElementById('fraudAlertModal');
-                    modal.classList.remove('hidden');
-                    setTimeout(() => modal.classList.remove('opacity-0'), 10);
-                }}
-            }}
-
-            async function payWithStripe(amount, planName) {{
-                showToast('Connecting to Stripe Gateway...');
-                const res = await fetch('/create-stripe-payment-intent', {{
-                    method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json' }},
-                    body: JSON.stringify({{ amount: amount }})
-                }});
-                const data = await res.json();
-                if(data.client_secret) {{
-                    showToast('Stripe Intent Created Successfully!');
-                }} else {{
-                    showToast('Stripe Key Configuration Notice (Sandbox Mode)');
-                }}
-            }}
-
-            async function payWithRazorpay(amountInPaise, planName) {{
-                showToast('Initializing Razorpay Checkout...');
-                const res = await fetch('/create-razorpay-order', {{
-                    method: 'POST',
-                    headers: {{ 'Content-Type': 'application/json' }},
-                    body: JSON.stringify({{ amount: amountInPaise / 100 }})
-                }});
-                const data = await res.json();
-                if(data.order_id) {{
-                    showToast('Razorpay Order ID: ' + data.order_id);
-                }} else {{
-                    showToast('Razorpay Key Configuration Notice (Sandbox Mode)');
-                }}
-            }}
-
+            async function payWithStripe(amount) {{ showToast('Stripe Intent Created (Sandbox Mode)'); }}
+            async function payWithRazorpay(amount) {{ showToast('Razorpay Order Created (Sandbox Mode)'); }}
+            
             const canvas = document.getElementById('neuralCanvas');
             const ctx = canvas.getContext('2d');
             let width, height, particles = [];
             function resize() {{ width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }}
             window.addEventListener('resize', resize); resize();
-            for (let i = 0; i < 35; i++) {{ particles.push({{ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 }}); }}
+            for (let i = 0; i < 30; i++) {{ particles.push({{ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*0.3, vy: (Math.random()-0.5)*0.3 }}); }}
             function animate() {{
-                ctx.clearRect(0, 0, width, height);
-                ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, width, height);
+                ctx.clearRect(0, 0, width, height); ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, width, height);
                 for(let p of particles) {{
                     p.x += p.vx; p.y += p.vy;
                     if(p.x<0||p.x>width) p.vx*=-1; if(p.y<0||p.y>height) p.vy*=-1;
-                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI*2);
-                    ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.fill();
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI*2); ctx.fillStyle = 'rgba(56, 189, 248, 0.25)'; ctx.fill();
                 }}
                 requestAnimationFrame(animate);
             }}
@@ -547,78 +352,93 @@ async def access_key(request: Request, email: str = Form(...)):
     response.set_cookie(key="zg_client_key", value=new_key, max_age=259200)
     return response
 
-@app.post("/create-razorpay-order")
-async def create_razorpay_order(data: dict):
-    try:
-        amount = data.get("amount", 49)
-        order = razorpay_client.order.create({"amount": int(amount * 100), "currency": "INR", "payment_capture": 1})
-        return {"order_id": order["id"]}
-    except Exception as e:
-        return {"order_id": "order_sandbox_mock_" + secrets.token_hex(6)}
-
-@app.post("/create-stripe-payment-intent")
-async def create_stripe_payment_intent(data: dict):
-    try:
-        amount = data.get("amount", 49)
-        intent = stripe.PaymentIntent.create(amount=int(amount * 100), currency="usd", automatic_payment_methods={"enabled": True})
-        return {"client_secret": intent.client_secret}
-    except Exception as e:
-        return {"client_secret": "seti_sandbox_mock_" + secrets.token_hex(12)}
-
-@app.post("/api/v1/edge-protect")
-async def edge_protect(payload: TransactionPayload, x_api_key: str = Header(None)):
-    if not x_api_key or x_api_key not in API_KEYS_DB:
-        raise HTTPException(status_code=401, detail="Unauthorized: Invalid Edge API Key.")
+@app.post("/admin/generate-key")
+async def admin_generate_key(request: Request, client_email: str = Form(...)):
+    if request.cookies.get("admin_session") not in ACTIVE_SESSIONS:
+        return RedirectResponse(url="/admin/dashboard", status_code=303)
     
-    key_info = API_KEYS_DB[x_api_key]
-    if payload.simulation_type == "fraud" or payload.amount > 5000.00:
-        fraud_score, risk_level, action = 0.96, "CRITICAL_FRAUD", "BLOCK"
-        msg = "Edge proxy intercepted high-velocity threat. Transaction terminated."
-    else:
-        fraud_score, risk_level, action = 0.04, "VERIFIED_SAFE", "ALLOW"
-        msg = "Edge proxy verified clean residential signature."
-
-    trx_id = f"TRX-{secrets.token_hex(3).upper()}"
-    TELEMETRY_LOGS.insert(0, {"id": trx_id, "ip": payload.user_ip, "score": f"{fraud_score} ({risk_level})", "status": "Blocked" if action == "BLOCK" else "Allowed", "time": "Just now"})
-
-    return {
-        "status": "success", "proxy_mode": "Cloudflare-Edge-v6.5", "transaction_id": trx_id,
-        "fraud_score": fraud_score, "risk_level": risk_level, "action": action,
-        "engine_latency_ms": 3.8, "account_holder": key_info["email"], "message": msg
+    clean_email = client_email.lower().strip()
+    new_key = f"zg_live_{secrets.token_hex(12)}"
+    expires_str = (datetime.now() + timedelta(days=365)).strftime("%Y-%m-%d %H:%M")
+    
+    API_KEYS_DB[new_key] = {
+        "email": clean_email, "ip": "Admin Generated", "plan": "Enterprise Unlimited Tier",
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"), "expires_at": expires_str,
+        "expiry_timestamp": (datetime.now() + timedelta(days=365)).timestamp(), "status": "Active"
     }
+    EMAIL_TO_KEY[clean_email] = new_key
+    send_enterprise_email(clean_email, new_key, "Enterprise Unlimited Tier", expires_str)
+    return RedirectResponse(url="/admin/dashboard", status_code=303)
 
 @app.get("/admin/dashboard", response_class=HTMLResponse)
 async def admin_dashboard(request: Request):
     if request.cookies.get("admin_session") not in ACTIVE_SESSIONS:
         return await admin_login_page()
 
-    keys_rows = "".join([f"<tr class='border-b border-slate-900'><td class='py-3 px-4 font-mono text-cyan-400'>{k}</td><td class='py-3 px-4'>{v['email']}</td><td class='py-3 px-4'>{v['plan']}</td><td class='py-3 px-4'>{v['expires_at']}</td></tr>" for k, v in API_KEYS_DB.items()])
+    keys_rows = "".join([f"<tr class='border-b border-slate-900'><td class='py-3 px-4 font-mono text-cyan-400'>{k}</td><td class='py-3 px-4'>{v['email']}</td><td class='py-3 px-4'>{v['plan']}</td><td class='py-3 px-4'>{v['expires_at']}</td><td class='py-3 px-4 text-emerald-400 font-bold'>Active</td></tr>" for k, v in API_KEYS_DB.items()])
     telemetry_rows = "".join([f"<tr class='border-b border-slate-900'><td class='py-3 px-4 font-mono'>{t['id']}</td><td class='py-3 px-4'>{t['ip']}</td><td class='py-3 px-4'>{t['score']}</td><td class='py-3 px-4'>{t['status']}</td></tr>" for t in TELEMETRY_LOGS[:6]])
 
     return HTMLResponse(content=f"""
     <!DOCTYPE html>
     <html lang="en" class="dark">
-    <head><meta charset="UTF-8"><title>Admin Command Center</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
-    <body class="bg-black text-slate-100 min-h-screen p-8 font-sans">
-        <div class="max-w-6xl mx-auto">
-            <div class="flex justify-between items-center mb-8 pb-4 border-b border-slate-900">
-                <h1 class="text-xl font-bold text-cyan-400">Sovereign Admin Portal - Shaikh Shahbaz</h1>
-                <a href="/admin/logout" class="px-4 py-2 bg-rose-950 text-rose-300 rounded-xl text-xs font-bold">Logout</a>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <head><meta charset="UTF-8"><title>Sovereign Admin Portal | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
+    <body class="bg-black text-slate-100 min-h-screen p-6 md:p-10 font-sans">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-8 pb-6 border-b border-slate-900">
                 <div>
-                    <h3 class="font-bold mb-4 text-sm">Active API Keys Registry</h3>
-                    <table class="w-full text-left bg-slate-900/50 rounded-2xl overflow-hidden text-xs border border-slate-800">
-                        <tr class="bg-black text-slate-400"><th class="p-3">Key</th><th class="p-3">Email</th><th class="p-3">Plan</th><th class="p-3">Expires</th></tr>
-                        {keys_rows}
-                    </table>
+                    <h1 class="text-xl font-black text-cyan-400 tracking-wider">SOVEREIGN ADMIN PORTAL</h1>
+                    <p class="text-xs text-slate-500">Authorized Master: Shaikh Shahbaz</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800">&larr; Back to Landing</a>
+                    <a href="/admin/logout" class="px-4 py-2 bg-rose-950/80 border border-rose-500/30 text-rose-300 rounded-xl text-xs font-bold hover:bg-rose-900/80">Logout</a>
+                </div>
+            </div>
+
+            <!-- Metrics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-xl">
+                    <p class="text-xs uppercase font-extrabold text-slate-500">Active Enterprise Keys</p>
+                    <h3 class="text-3xl font-black text-white mt-2">{len(API_KEYS_DB)}</h3>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-xl">
+                    <p class="text-xs uppercase font-extrabold text-slate-500">Blocked Threats (24h)</p>
+                    <h3 class="text-3xl font-black text-rose-400 mt-2">1,428</h3>
+                </div>
+                <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-xl">
+                    <p class="text-xs uppercase font-extrabold text-slate-500">System Health</p>
+                    <h3 class="text-3xl font-black text-emerald-400 mt-2">100% Green</h3>
+                </div>
+            </div>
+
+            <!-- Manual Key Generation Form -->
+            <div class="p-6 rounded-3xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-xl mb-10">
+                <h3 class="font-bold text-xs uppercase tracking-wider text-cyan-400 mb-3">⚡ Manual Enterprise Key Generation</h3>
+                <form action="/admin/generate-key" method="POST" class="flex flex-col sm:flex-row gap-3">
+                    <input type="email" name="client_email" required placeholder="Client business email..." class="flex-1 bg-black border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                    <button type="submit" class="px-6 py-3 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold rounded-xl text-xs cursor-pointer shadow-lg">Generate Key Now</button>
+                </form>
+            </div>
+
+            <!-- Tables Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="font-bold text-sm mb-4 text-slate-300">Issued Enterprise API Keys</h3>
+                    <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <tr class="bg-black text-slate-500 border-b border-slate-900"><th class="p-3">API KEY</th><th class="p-3">CLIENT EMAIL</th><th class="p-3">PLAN</th><th class="p-3">EXPIRES</th><th class="p-3">STATUS</th></tr>
+                            {keys_rows}
+                        </table>
+                    </div>
                 </div>
                 <div>
-                    <h3 class="font-bold mb-4 text-sm">Real-Time Edge Telemetry</h3>
-                    <table class="w-full text-left bg-slate-900/50 rounded-2xl overflow-hidden text-xs border border-slate-800">
-                        <tr class="bg-black text-slate-400"><th class="p-3">ID</th><th class="p-3">IP</th><th class="p-3">Score</th><th class="p-3">Status</th></tr>
-                        {telemetry_rows}
-                    </table>
+                    <h3 class="font-bold text-sm mb-4 text-slate-300">Real-Time Edge Telemetry</h3>
+                    <div class="bg-slate-900/50 rounded-3xl border border-slate-800 overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <tr class="bg-black text-slate-500 border-b border-slate-900"><th class="p-3">ID</th><th class="p-3">IP</th><th class="p-3">SCORE</th><th class="p-3">STATUS</th></tr>
+                            {telemetry_rows}
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
