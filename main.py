@@ -46,7 +46,7 @@ Welcome to ZEAL-GRID™ FraudShield Edge Architecture. Your autonomous sub-10ms 
 🌐 CLOUD-EDGE PROXY ENDPOINT (Option 3):
 POST https://zeal-grid-fraudshield-4.onrender.com/api/v1/edge-protect
 
-⚡ NO-CODE DROP-IN FORM SNIPPET (Option 2):
+⚡ NO-CODE DROP-IN FORM SNIPPET:
 Visit your ZEAL-GRID Dashboard to copy your instant HTML checkout widget with built-in fraud alert modals.
 
 Principal Architect: Shaikh Shahbaz
@@ -165,13 +165,12 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ZEAL-GRID™ FraudShield | Enterprise Edge Architecture</title>
+        <title>ZEAL-GRID™ FraudShield | Autonomous AI Defense System</title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
         <style>
             body {{
                 font-family: 'Plus Jakarta Sans', sans-serif;
-                transition: box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             }}
             code, pre {{
                 font-family: 'JetBrains Mono', monospace;
@@ -185,39 +184,65 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 z-index: -1;
                 pointer-events: none;
             }}
+
+            /* DYNAMIC FULL-SCREEN RED FIRE PERIMETER GLOW */
+            #firePerimeter {{
+                position: fixed;
+                inset: 0;
+                pointer-events: none;
+                z-index: 40;
+                opacity: 0;
+                transition: opacity 0.25s ease-in-out;
+            }}
+            @keyframes firePulseAnimation {{
+                0% {{
+                    box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85),
+                                inset 0 0 140px rgba(220, 38, 38, 0.6),
+                                inset 0 0 240px rgba(185, 28, 28, 0.4);
+                }}
+                50% {{
+                    box-shadow: inset 0 0 110px rgba(244, 63, 94, 1),
+                                inset 0 0 200px rgba(234, 88, 12, 0.8),
+                                inset 0 0 320px rgba(220, 38, 38, 0.55);
+                }}
+                100% {{
+                    box-shadow: inset 0 0 70px rgba(239, 68, 68, 0.85),
+                                inset 0 0 140px rgba(220, 38, 38, 0.6),
+                                inset 0 0 240px rgba(185, 28, 28, 0.4);
+                }}
+            }}
+            .fire-active {{
+                opacity: 1 !important;
+                animation: firePulseAnimation 0.8s infinite ease-in-out;
+            }}
+
             .royal-badge {{
                 display: inline-flex;
                 align-items: center;
                 gap: 10px;
-                background: rgba(15, 23, 42, 0.88);
-                border: 1px solid rgba(56, 189, 248, 0.45);
-                padding: 9px 24px;
+                background: rgba(15, 23, 42, 0.85);
+                border: 1px solid rgba(56, 189, 248, 0.4);
+                padding: 8px 22px;
                 border-radius: 9999px;
-                box-shadow: 0 0 35px rgba(56, 189, 248, 0.25), inset 0 0 15px rgba(56, 189, 248, 0.1);
+                box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
                 backdrop-filter: blur(16px);
-                transition: all 0.3s ease;
-            }}
-            .royal-badge:hover {{
-                border-color: rgba(245, 158, 11, 0.7);
-                box-shadow: 0 0 45px rgba(245, 158, 11, 0.3), inset 0 0 20px rgba(56, 189, 248, 0.15);
-                transform: translateY(-1px);
             }}
             .badge-beacon {{
-                width: 9px;
-                height: 9px;
+                width: 10px;
+                height: 10px;
                 background: #10b981;
                 border-radius: 50%;
                 box-shadow: 0 0 12px #10b981;
-                animation: beaconPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+                animation: beaconPulse 2s infinite;
             }}
             @keyframes beaconPulse {{
-                0%, 100% {{ transform: scale(0.9); opacity: 0.85; box-shadow: 0 0 8px #10b981; }}
-                50% {{ transform: scale(1.25); opacity: 1; box-shadow: 0 0 16px #10b981; }}
+                0%, 100% {{ transform: scale(0.9); opacity: 0.8; }}
+                50% {{ transform: scale(1.3); opacity: 1; }}
             }}
             .badge-text {{
-                font-size: 12px;
+                font-size: 11px;
                 font-weight: 800;
-                letter-spacing: 2px;
+                letter-spacing: 2.2px;
                 text-transform: uppercase;
                 background: linear-gradient(90deg, #38bdf8 0%, #cbd5e1 50%, #f59e0b 100%);
                 -webkit-background-clip: text;
@@ -229,54 +254,57 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
         
         <canvas id="neuralCanvas"></canvas>
 
+        <!-- FULL-SCREEN AGGRESSIVE RED FIRE PERIMETER (Triggers on hostile fraud) -->
+        <div id="firePerimeter"></div>
+
         <!-- Custom Floating Toast -->
         <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-5 py-3 rounded-2xl bg-slate-900 border border-cyan-500 text-cyan-300 text-xs font-bold shadow-2xl flex items-center space-x-2 pointer-events-none">
             <span class="text-base">📋</span>
             <span id="toastMsg">Action executed!</span>
         </div>
 
-        <!-- FRAUD ALERT MODAL (Edge Alert with Luxury Acoustic Hook) -->
-        <div id="fraudAlertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md hidden opacity-0 transition-all duration-300">
-            <div class="max-w-md w-full mx-4 p-8 rounded-3xl bg-slate-900 border border-rose-500/70 shadow-2xl text-center relative overflow-hidden">
-                <div class="absolute -top-12 -right-12 w-36 h-36 bg-rose-500/20 rounded-full blur-2xl"></div>
-                <div class="w-16 h-16 rounded-2xl bg-rose-950/80 border border-rose-500/50 flex items-center justify-center text-3xl mx-auto mb-4 text-rose-400 animate-bounce">🚨</div>
-                <h3 class="text-xl font-black text-white tracking-tight">HOSTILE THREAT INTERCEPTED</h3>
-                <p id="modalAlertDesc" class="text-xs text-rose-300 mt-2 leading-relaxed font-medium">Tor-exit node injection neutralized at edge perimeter. Transaction revoked instantly.</p>
+        <!-- FRAUD ALERT MODAL (Center is protected, Perimeter burns in red) -->
+        <div id="fraudAlertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md hidden opacity-0 transition-all duration-300">
+            <div class="max-w-md w-full mx-4 p-8 rounded-3xl bg-slate-900/98 border border-rose-500 shadow-[0_0_50px_rgba(244,63,94,0.4)] text-center relative overflow-hidden">
+                <div class="absolute -top-12 -right-12 w-36 h-36 bg-rose-500/25 rounded-full blur-2xl"></div>
+                <div class="w-16 h-16 rounded-2xl bg-rose-950/90 border border-rose-500/60 flex items-center justify-center text-3xl mx-auto mb-4 text-rose-400 animate-bounce">🚨</div>
+                <h3 class="text-2xl font-black text-white tracking-tight">HOSTILE THREAT INTERCEPTED</h3>
+                <p id="modalAlertDesc" class="text-xs text-rose-300 mt-2 leading-relaxed font-semibold">High-velocity darkweb threat intercepted at edge proxy. Transaction blocked automatically.</p>
                 
-                <div class="mt-6 p-4 rounded-xl bg-slate-950 border border-slate-800 text-left font-mono text-xs text-slate-300 space-y-1.5 shadow-inner">
-                    <div class="flex justify-between">Threat Score: <span id="modalScore" class="text-rose-400 font-bold">0.96</span></div>
-                    <div class="flex justify-between">Gateway Policy: <span class="text-rose-400 font-bold">TERMINATE & LOG</span></div>
-                    <div class="flex justify-between">Interception Latency: <span class="text-cyan-400 font-bold">sub-5ms</span></div>
-                    <div class="flex justify-between">Security Engine: <span class="text-amber-400 font-bold">ZEAL-GRID Sovereign Core</span></div>
+                <div class="mt-6 p-4 rounded-xl bg-slate-950 border border-slate-800 text-left font-mono text-xs text-slate-300 space-y-2 shadow-inner">
+                    <div class="flex justify-between">Threat Score: <span id="modalScore" class="text-rose-400 font-bold">0.96 (CRITICAL)</span></div>
+                    <div class="flex justify-between">Edge Action: <span class="text-rose-400 font-bold">TERMINATED & LOGGED</span></div>
+                    <div class="flex justify-between">Decision Speed: <span class="text-cyan-400 font-bold">sub-5ms</span></div>
+                    <div class="flex justify-between">Defense Core: <span class="text-amber-400 font-bold">ZEAL-GRID Autonomous Engine</span></div>
                 </div>
 
-                <button type="button" onclick="closeFraudModal()" class="mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-extrabold text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-rose-600/40">
+                <button type="button" onclick="closeFraudModal()" class="mt-6 w-full py-3.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-black text-xs tracking-wider transition-all cursor-pointer shadow-lg shadow-rose-600/40">
                     ACKNOWLEDGE & CLEAR ALARM
                 </button>
             </div>
         </div>
 
         <!-- Navigation Bar -->
-        <nav class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <nav class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
                 <div class="flex items-center space-x-3.5">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-indigo-600 flex items-center justify-center font-black text-xl shadow-lg shadow-cyan-500/30 text-black">ZG</div>
                     <div>
                         <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">ZEAL-GRID™ FraudShield</h1>
-                        <p class="text-xs text-slate-400 font-medium">Autonomous Heuristic Payment Defense</p>
+                        <p class="text-[11px] text-slate-400 font-medium">Autonomous Heuristic Payment Defense Grid</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
-                    <a href="#simulatorSection" class="hidden sm:inline-block px-4 py-2 rounded-xl bg-cyan-950/60 border border-cyan-500/30 hover:bg-cyan-900/60 text-xs font-bold text-cyan-300 transition-all">Edge Simulator</a>
+                    <a href="#simulatorSection" class="hidden sm:inline-block px-4 py-2 rounded-xl bg-cyan-950/60 border border-cyan-500/30 hover:bg-cyan-900/60 text-xs font-bold text-cyan-300 transition-all">Live Edge Simulator</a>
                     <a href="/admin/dashboard" class="px-4 py-2 rounded-xl bg-slate-900/80 border border-slate-700/60 hover:bg-slate-800 text-xs font-semibold text-cyan-400 transition-all shadow-lg shadow-cyan-500/10">Admin Portal</a>
                 </div>
             </div>
         </nav>
 
-        <!-- Sovereign Hero Section with Metallic Insignia -->
+        <!-- Sovereign Hero Section with Direct, Punchy Messaging -->
         <section class="max-w-7xl mx-auto px-6 pt-16 pb-12 text-center relative z-10">
             
-            <!-- Royal Cybernetic Insignia Badge -->
+            <!-- Royal Architect Badge -->
             <div class="flex justify-center mb-6">
                 <div class="royal-badge cursor-default select-none">
                     <div class="badge-beacon"></div>
@@ -284,30 +312,27 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 </div>
             </div>
 
-            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-cyan-950/80 border border-cyan-500/30 text-cyan-400 text-xs font-semibold mb-6 shadow-lg shadow-cyan-500/15 backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                <span>Autonomous Intelligence Layer Securing Global Payments at the Edge</span>
-            </div>
-
+            <!-- New Ultra-Punchy Authority Headline -->
             <h2 class="text-4xl md:text-6xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight drop-shadow-md">
-                Neutralize Hostile Card Velocity and Tor Botnets in <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Sub-5ms</span>.
+                Stop Payment Fraud & Tor Carding <br class="hidden sm:inline">
+                <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Before It Hits Your Bank</span>.
             </h2>
-            <p class="mt-6 text-slate-300 text-base md:text-lg max-w-3xl mx-auto font-normal leading-relaxed">
-                Heuristic threat interception engineered for tier-1 gateways, sovereign ledgers, and global merchants. Zero latency impact. Zero core ledger modifications.
+            <p class="mt-5 text-slate-300 text-base md:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
+                Autonomous AI shield engineered to detect high-velocity stolen cards and bot attacks in <span class="text-cyan-400 font-bold">sub-5ms</span>. Zero chargebacks. Zero customer friction.
             </p>
 
-            <!-- Key Vault Console Card -->
+            <!-- Key Access Card -->
             <div id="consoleSection" class="mt-10 max-w-2xl mx-auto p-8 rounded-3xl bg-slate-900/85 border border-slate-800/90 shadow-2xl relative overflow-hidden backdrop-blur-2xl">
                 <div class="text-left mb-4">
                     <h3 class="font-bold text-sm tracking-wide text-slate-100 flex items-center space-x-2">
                         <span class="text-cyan-400">⚡</span>
                         <span>Enterprise Starter Key & Edge Console</span>
                     </h3>
-                    <p class="text-xs text-slate-400 mt-1">Submit your organizational email. Active subscriptions automatically hydrate their edge authorization token.</p>
+                    <p class="text-xs text-slate-400 mt-1">Enter your work email to generate an instant sandbox API token.</p>
                 </div>
 
                 <form action="/access-key" method="POST" class="flex flex-col sm:flex-row gap-3">
-                    <input type="email" name="email" required placeholder="architect@organization.com" class="flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
+                    <input type="email" name="email" required placeholder="architect@company.com" class="flex-1 bg-slate-950/90 border border-slate-700/80 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-cyan-500">
                     <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-black font-extrabold text-sm transition-all shadow-xl shadow-cyan-500/30 cursor-pointer">
                         Access Key Vault
                     </button>
@@ -317,17 +342,17 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             </div>
         </section>
 
-        <!-- LIVE INTERACTIVE EDGE SIMULATOR & AUDIO-VISUAL LAB -->
+        <!-- LIVE INTERACTIVE EDGE SIMULATOR -->
         <section id="simulatorSection" class="max-w-4xl mx-auto px-6 py-12 relative z-10">
             <div class="p-8 md:p-10 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl backdrop-blur-2xl">
                 <div class="flex flex-wrap items-center justify-between gap-4 mb-8 pb-6 border-b border-slate-800">
                     <div>
                         <div class="flex items-center space-x-2">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-cyan-950 border border-cyan-500/40 text-cyan-400 uppercase tracking-widest">Edge Proxy Sandbox</span>
-                            <span class="text-xs text-slate-500">Acoustic & Heuristic Engine</span>
+                            <span class="text-xs text-slate-500">Live Acoustic & Visual Lab</span>
                         </div>
                         <h3 class="text-2xl font-black text-white mt-1">Live Interception Sandbox</h3>
-                        <p class="text-xs text-slate-400">Trigger standard telemetry vs malicious velocity bursts with real-time acoustic feedback.</p>
+                        <p class="text-xs text-slate-400">Test legitimate checkout pass-through vs how a darkweb attack triggers the full-screen alarm.</p>
                     </div>
                     <div class="bg-black/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center space-x-3">
                         <span class="text-xs text-slate-400">Active Test Key:</span>
@@ -347,14 +372,14 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                                 </span>
                                 <span class="text-xs font-mono text-slate-400">$45.00 USD</span>
                             </div>
-                            <p class="text-xs text-slate-300 leading-relaxed">Clean residential IP routing with natural transaction frequency profile.</p>
+                            <p class="text-xs text-slate-300 leading-relaxed">Clean residential IP routing with low transaction frequency profile.</p>
                         </div>
                         <button type="button" onclick="runSimulation('safe', 45.00, '172.56.21.89')" class="mt-4 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
                             ▶ Simulate Safe Transaction
                         </button>
                     </div>
 
-                    <!-- Scenario 2: Hacker Attack & Audio Alert -->
+                    <!-- Scenario 2: Hacker Attack -->
                     <div class="p-5 rounded-2xl bg-rose-950/20 border border-rose-500/30 hover:border-rose-500/60 transition-all flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-2">
@@ -364,7 +389,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                                 </span>
                                 <span class="text-xs font-mono text-rose-300 font-bold">$9,500.00 USD</span>
                             </div>
-                            <p class="text-xs text-slate-300 leading-relaxed">Tor-exit spoofing attack triggering acoustic alert, edge lock, and visual perimeter flare.</p>
+                            <p class="text-xs text-slate-300 leading-relaxed">Tor exit-node bot attack triggering instant full-screen fire perimeter & alarm tone.</p>
                         </div>
                         <button type="button" onclick="runSimulation('fraud', 9500.00, '185.220.101.5')" class="mt-4 w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-extrabold text-xs transition-all cursor-pointer shadow-lg shadow-rose-600/30">
                             ⚡ Launch Hostile Edge Attack
@@ -372,7 +397,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                     </div>
                 </div>
 
-                <!-- Simulation Telemetry Console -->
+                <!-- Simulation Output Terminal -->
                 <div id="simResultCard" class="hidden rounded-2xl bg-black/90 border border-slate-800 p-6 relative overflow-hidden transition-all duration-300">
                     <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800/80">
                         <div class="flex items-center space-x-2">
@@ -407,39 +432,54 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             <p class="mt-1 text-[11px] text-slate-600">Enterprise High-Frequency Defense System • Sub-5ms Sovereign Edge Classification</p>
         </footer>
 
-        <!-- Simulation, Modal & Acoustic Synthesizer Scripts -->
+        <!-- Audio Synthesizer, Modal & Simulation Script -->
         <script>
-            // Web Audio Swiss-Vault Synthetic Acoustic Chime & Perimeter Flash
+            // Audio Context instance for reliable browser playback
+            let audioCtx = null;
+            function initAudio() {{
+                if (!audioCtx) {{
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }}
+                if (audioCtx.state === 'suspended') {{
+                    audioCtx.resume();
+                }}
+            }}
+
+            // High-decibel Cybernetic Alarm Sound Generator
             function playHostileAlarmTone() {{
+                initAudio();
                 try {{
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContext) return;
-                    const ctx = new AudioContext();
+                    const now = audioCtx.currentTime;
+                    
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
 
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    // Pitch sweep from 900Hz to 300Hz (Aggressive warning alarm)
+                    osc.frequency.setValueAtTime(900, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.4);
 
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(880, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.28);
-
-                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+                    gain.gain.setValueAtTime(0.25, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
 
                     osc.connect(gain);
-                    gain.connect(ctx.destination);
+                    gain.connect(audioCtx.destination);
 
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.28);
-
-                    // Luxury Crimson Perimeter Flash
-                    document.body.style.boxShadow = 'inset 0 0 100px rgba(244, 63, 94, 0.45)';
-                    setTimeout(() => {{
-                        document.body.style.boxShadow = 'none';
-                    }}, 450);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
                 }} catch (e) {{
-                    console.log('AudioContext uninitialized:', e);
+                    console.log('Audio playback notice:', e);
                 }}
+            }}
+
+            function triggerFirePerimeter() {{
+                const perimeter = document.getElementById('firePerimeter');
+                perimeter.classList.add('fire-active');
+            }}
+
+            function clearFirePerimeter() {{
+                const perimeter = document.getElementById('firePerimeter');
+                perimeter.classList.remove('fire-active');
             }}
 
             function showToast(message) {{
@@ -463,10 +503,14 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             function closeFraudModal() {{
                 const modal = document.getElementById('fraudAlertModal');
                 modal.classList.add('opacity-0');
+                clearFirePerimeter(); // Remove the red fire perimeter on modal close
                 setTimeout(() => modal.classList.add('hidden'), 300);
             }}
 
             async function runSimulation(simType, amount, userIp) {{
+                // Unlock audio context on the initial click event
+                initAudio();
+
                 const token = document.getElementById('activeKeyInSim').innerText.trim();
                 const card = document.getElementById('simResultCard');
                 card.classList.remove('hidden');
@@ -500,6 +544,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
 
                     const decisionBadge = document.getElementById('decisionBadge');
                     if (data.action === 'ALLOW') {{
+                        clearFirePerimeter();
                         decisionBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-950 text-emerald-400 border border-emerald-500/40';
                         decisionBadge.innerText = '✅ EDGE PASSED';
                         showToast('Verified: Legitimate payment cleared!');
@@ -507,18 +552,21 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                         decisionBadge.className = 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-rose-950 text-rose-400 border border-rose-500/40 animate-pulse';
                         decisionBadge.innerText = '🚨 EDGE BLOCKED';
                         
-                        // Fire Swiss-Vault Synthetic Chime and Perimeter Flash
+                        // 1. Play High-Frequency Cyber Warning Tone
                         playHostileAlarmTone();
 
-                        // Fire Instant Fraud Alert Modal
-                        document.getElementById('modalScore').innerText = data.fraud_score;
+                        // 2. Activate Full-Screen Red Fire Perimeter Glow
+                        triggerFirePerimeter();
+
+                        // 3. Open Center Modal (Clean & Readable)
+                        document.getElementById('modalScore').innerText = `${{data.fraud_score}} (CRITICAL)`;
                         document.getElementById('modalAlertDesc').innerText = data.message;
                         const modal = document.getElementById('fraudAlertModal');
                         modal.classList.remove('hidden');
                         setTimeout(() => modal.classList.remove('opacity-0'), 10);
                     }}
                 }} catch (err) {{
-                    showToast('Simulation connection failed. Inspect API key configuration.');
+                    showToast('Simulation error. Please check your API token.');
                 }}
             }}
 
