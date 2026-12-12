@@ -5,8 +5,9 @@ import secrets
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+import threading
 
-app = FastAPI(title="ZEAL-GRID™ FraudShield", version="4.5.0")
+app = FastAPI(title="ZEAL-GRID™ FraudShield", version="4.6.0")
 
 # Sovereign Security Credentials & State
 ADMIN_PASSWORD = "Shahbaz_Secure_Admin_2026!"
@@ -20,7 +21,8 @@ SMTP_PORT = 587
 SENDER_EMAIL = "securityzealgrid@gmail.com"
 SENDER_PASSWORD = "zpsb hrlo puqa ucmf"
 
-def send_enterprise_email(recipient_email: str, api_key: str, plan_name: str):
+def _send_email_task(recipient_email: str, api_key: str, plan_name: str):
+    """Background thread function to prevent blocking the web server/UI"""
     try:
         msg = MIMEMultipart()
         msg['From'] = f"ZEAL-GRID Security <{SENDER_EMAIL}>"
@@ -43,7 +45,7 @@ Your dedicated Enterprise API Key has been successfully generated and allocated 
 ⚡ HOW TO USE IN YOUR APPLICATION:
 Integrate our fraud defense gateway into your checkout or payment pipeline using the following HTTP request:
 
-Endpoint: POST https://zeal-grid-fraudshield.onrender.com/api/v1/verify-fraud
+Endpoint: POST https://zeal-grid-fraudshield-4.onrender.com/api/v1/verify-fraud
 Header:   X-API-Key: {api_key}
 Payload:  {{ "amount": 250.00, "currency": "USD", "user_ip": "192.168.1.55" }}
 
@@ -59,16 +61,21 @@ Principal Architect & Founder, ZEAL-GRID™ FraudShield
         """
         msg.attach(MIMEText(body, 'plain'))
 
-        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=10)
         server.starttls()
-        # Remove spaces from app password just in case
         clean_pwd = SENDER_PASSWORD.replace(" ", "")
         server.login(SENDER_EMAIL, clean_pwd)
         server.sendmail(SENDER_EMAIL, recipient_email, msg.as_string())
         server.quit()
         print(f"✅ Enterprise email successfully sent to {recipient_email}")
     except Exception as e:
-        print(f"⚠️ Email dispatch error: {e}")
+        print(f"⚠️ Background email dispatch note: {e}")
+
+def send_enterprise_email(recipient_email: str, api_key: str, plan_name: str):
+    """Spins off email delivery into a non-blocking background thread"""
+    email_thread = threading.Thread(target=_send_email_task, args=(recipient_email, api_key, plan_name))
+    email_thread.daemon = True
+    email_thread.start()
 
 # In-memory storage for enterprise keys, plans and telemetry
 API_KEYS_DB = {
@@ -93,18 +100,18 @@ async def home(request: Request, generated_key: str = None, error: str = None):
     if generated_key:
         key_display_html = f"""
         <div class="mt-6 p-6 rounded-2xl bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 backdrop-blur-xl shadow-2xl text-left">
-            <p class="text-xs uppercase tracking-wider font-bold text-emerald-400">🎉 Enterprise API Key Generated & Email Dispatched!</p>
+            <p class="text-xs uppercase tracking-wider font-bold text-emerald-400">🎉 Enterprise API Key Generated Instantly!</p>
             <div class="mt-3 flex items-center justify-between bg-black/80 px-4 py-3 rounded-xl border border-emerald-500/30">
                 <code class="text-emerald-400 font-mono text-xs md:text-sm">{generated_key}</code>
                 <span class="text-xs text-emerald-300 bg-emerald-900/50 px-2.5 py-1 rounded-lg">Active Key</span>
             </div>
             <div class="mt-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-300 text-xs font-mono">
                 <p class="text-cyan-400 font-bold mb-1">⚡ HOW TO USE IN YOUR APP:</p>
-                <p class="text-slate-400">Endpoint: <span class="text-white">POST https://zeal-grid-fraudshield.onrender.com/api/v1/verify-fraud</span></p>
+                <p class="text-slate-400">Endpoint: <span class="text-white">POST https://zeal-grid-fraudshield-4.onrender.com/api/v1/verify-fraud</span></p>
                 <p class="mt-1 text-slate-400">Headers: <span class="text-white">X-API-Key: {generated_key}</span></p>
                 <p class="mt-1 text-slate-400">Payload: <span class="text-white">{{"amount": 150.00, "currency": "USD", "user_ip": "192.168.1.10"}}</span></p>
             </div>
-            <p class="mt-3 text-xs text-slate-400">Check your inbox for the official welcome guide and API credentials.</p>
+            <p class="mt-3 text-xs text-slate-400">Your welcome credentials are being dispatched to your email in the background.</p>
         </div>
         """
     elif error:
@@ -211,7 +218,7 @@ async def home(request: Request, generated_key: str = None, error: str = None):
                     <span class="text-xs text-slate-500">POST /api/v1/verify-fraud</span>
                 </div>
                 <div class="p-6 font-mono text-xs text-slate-300 overflow-x-auto">
-                    <pre><span class="text-rose-400">curl</span> -X POST https://zeal-grid-fraudshield.onrender.com/api/v1/verify-fraud \\
+                    <pre><span class="text-rose-400">curl</span> -X POST https://zeal-grid-fraudshield-4.onrender.com/api/v1/verify-fraud \\
      -H <span class="text-emerald-400">"Content-Type: application/json"</span> \\
      -H <span class="text-emerald-400">"X-API-Key: zg_live_your_api_key_here"</span> \\
      -d <span class="text-amber-300">'{{"amount": 250.00, "currency": "USD", "user_ip": "192.168.1.55"}}'</span></pre>
@@ -312,7 +319,7 @@ async def generate_key(email: str = Form(...)):
         "status": "Active"
     }
     
-    # Trigger Real Email
+    # Trigger non-blocking background email
     send_enterprise_email(email, new_key, plan_name)
     
     return await home(None, generated_key=new_key)
@@ -546,7 +553,7 @@ async def admin_generate_manual_key(request: Request, admin_email: str = Form(..
             "expires_at": (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d %H:%M"),
             "status": "Active"
         }
-        # Trigger Real Email from official sender
+        # Trigger non-blocking background email
         send_enterprise_email(admin_email, new_key, plan_tier)
         
     return await admin_dashboard(request)
