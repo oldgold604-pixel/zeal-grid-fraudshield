@@ -11,9 +11,6 @@ app = Flask(__name__)
 
 # Sovereign Security Credentials & State
 ADMIN_PASSWORD = "Shahbaz_Secure_Admin_2026!"
-FAILED_ATTEMPTS = {}
-BLOCKED_IPS = set()
-ACTIVE_SESSIONS = set()
 
 # Official SMTP Configuration
 SMTP_SERVER = "smtp.gmail.com"
@@ -21,7 +18,7 @@ SMTP_PORT = 587
 SENDER_EMAIL = "securityzealgrid@gmail.com"
 SENDER_PASSWORD = "zpsb hrlo puqa ucmf"
 
-# Stripe Test Keys (Tu baad mein live keys daal sakta hai)
+# Stripe Test Keys (Environment variable supported)
 STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY", "pk_test_TYooMQauvdEDq54NiTphI7jx")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "sk_test_BQokikJOvBiI2HlWgH4olfQ2")
 
@@ -83,16 +80,11 @@ API_KEYS_DB = {
 }
 EMAIL_TO_KEY = {"architect@zealgrid.com": "zg_live_demo_key_9988"}
 
-TELEMETRY_LOGS = [
-    {"id": "TRX-9012", "ip": "185.220.101.5", "score": "0.96 (HIGH RISK)", "status": "Blocked", "time": "Just now"},
-    {"id": "TRX-8831", "ip": "103.21.244.2", "score": "0.04 (SAFE)", "status": "Allowed", "time": "2 mins ago"},
-    {"id": "TRX-7749", "ip": "45.154.255.89", "score": "0.91 (HIGH RISK)", "status": "Blocked", "time": "5 mins ago"}
-]
-
 @app.route("/", methods=["GET"])
 def home():
     email_lookup = request.args.get("email_lookup")
     error = request.args.get("error")
+    success_msg = request.args.get("success")
     
     active_key_data = None
     target_key = None
@@ -154,20 +146,28 @@ def home():
         </div>
         """
 
+    notification_banner = ""
+    if success_msg:
+        notification_banner = f"""
+        <div class="max-w-4xl mx-auto mb-6 p-4 rounded-2xl bg-emerald-950/90 border border-emerald-500 text-emerald-300 text-center text-xs font-bold shadow-2xl">
+            🎉 {success_msg}
+        </div>
+        """
+
     html_content = f"""
     <!DOCTYPE html>
     <html lang="en" class="dark">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ZEAL-GRID™ FraudShield | Enterprise Edge & Payment Defense</title>
+        <title>ZEAL-GRID™ FraudShield | Autonomous Heuristic Payment Defense Grid</title>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <style>
             body {{ font-family: 'Plus Jakarta Sans', sans-serif; }}
             @keyframes pulseGlow {{
-                0%, 100 {{ box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); border-color: rgba(239, 68, 68, 0.8); }}
-                50% {{ box-shadow: 0 0 50px rgba(239, 68, 68, 0.9); border-color: rgba(239, 68, 68, 1); }}
+                0%, 100% {{ box-shadow: 0 0 25px rgba(239, 68, 68, 0.5); border-color: rgba(239, 68, 68, 0.9); }}
+                50% {{ box-shadow: 0 0 60px rgba(239, 68, 68, 1); border-color: rgba(239, 68, 68, 1); }}
             }}
             .alarm-active {{
                 animation: pulseGlow 1s infinite alternate;
@@ -176,7 +176,7 @@ def home():
     </head>
     <body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-cyan-500 selection:text-black relative overflow-x-hidden">
         
-        <!-- FLAME ALARM OVERLAY (Hidden by default) -->
+        <!-- FLAME ALARM OVERLAY -->
         <div id="alarmOverlay" class="fixed inset-0 bg-rose-950/90 z-50 hidden flex flex-col items-center justify-center p-6 text-center backdrop-blur-2xl transition-all duration-300">
             <div class="w-24 h-24 rounded-full bg-rose-600/30 border-2 border-rose-500 flex items-center justify-center text-5xl mb-6 animate-bounce">
                 🔥
@@ -188,6 +188,8 @@ def home():
             </button>
         </div>
 
+        {notification_banner}
+
         <!-- Navigation -->
         <nav class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-40">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -195,7 +197,7 @@ def home():
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-bold text-xl shadow-lg shadow-cyan-500/30">ZG</div>
                     <div>
                         <h1 class="text-lg font-bold tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">ZEAL-GRID™ FraudShield</h1>
-                        <p class="text-xs text-slate-400 font-medium">Principal Architect: Shaikh Shahbaz</p>
+                        <p class="text-xs text-slate-400 font-medium">Autonomous Heuristic Payment Defense Grid</p>
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
@@ -208,7 +210,7 @@ def home():
         <!-- Hero Section -->
         <section class="max-w-7xl mx-auto px-6 pt-16 pb-12 text-center relative z-10">
             <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-400 text-xs font-semibold mb-6">
-                <span>🛡️ Autonomous Heuristic Payment Defense Grid</span>
+                <span>🛡️ PRINCIPAL ARCHITECT: SHAIKH SHAHBAZ</span>
             </div>
             <h2 class="text-4xl md:text-7xl font-extrabold tracking-tight max-w-5xl mx-auto leading-tight drop-shadow-md">
                 Stop Payment Fraud & Tor Carding <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">Before It Hits Your Bank</span>.
@@ -262,17 +264,17 @@ def home():
                             </div>
                             <p class="text-xs text-slate-300">Clean residential IP routing with low transaction frequency profile.</p>
                         </div>
-                        <div class="mt-6 flex gap-3">
+                        <div class="mt-6 flex flex-col sm:flex-row gap-3">
                             <button onclick="runSimulation('safe')" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs transition-all cursor-pointer shadow-lg shadow-emerald-500/20">
                                 Simulate Safe Transaction
                             </button>
-                            <a href="/create-checkout-session?plan=pro" class="px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 hover:bg-slate-800 text-cyan-400 font-bold text-xs transition-all text-center">
-                                Stripe Pay
+                            <a href="/create-checkout-session" class="px-4 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition-all text-center shadow-lg shadow-cyan-500/20">
+                                Stripe Pay ($299)
                             </a>
                         </div>
                     </div>
 
-                    <!-- Scenario B -->
+                    <!-- Scenario B with Blinking Red Flame Effect -->
                     <div id="attackBox" class="p-6 rounded-2xl bg-slate-950/90 border border-rose-500/40 hover:border-rose-500/80 transition-all flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-3">
@@ -295,9 +297,7 @@ def home():
                         <span id="telemetryStatusTitle" class="font-bold text-cyan-400">TELEMETRY STREAM</span>
                         <span id="telemetryLatency">Latency: --</span>
                     </div>
-                    <div id="telemetryLogs" class="space-y-1">
-                        <!-- Live log outputs -->
-                    </div>
+                    <div id="telemetryLogs" class="space-y-1"></div>
                 </div>
             </div>
         </section>
@@ -380,7 +380,6 @@ def access_key():
 
 @app.route("/create-checkout-session", methods=["GET"])
 def create_checkout_session():
-    # Stripe payment simulation route (Ready for real Stripe SDK integration)
     return """
     <!DOCTYPE html>
     <html lang="en" class="dark">
@@ -401,7 +400,7 @@ def create_checkout_session():
                 <div class="flex justify-between border-t border-slate-800 pt-2"><span class="text-slate-400">Total:</span> <span class="font-bold text-cyan-400">$299.00 USD</span></div>
             </div>
 
-            <a href="/" class="mt-6 block w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition-all">
+            <a href="/?success=Stripe+Payment+Successful!+Enterprise+License+Activated." class="mt-6 block w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition-all shadow-lg shadow-cyan-500/30 text-center">
                 Simulate Successful Payment & Return
             </a>
         </div>
