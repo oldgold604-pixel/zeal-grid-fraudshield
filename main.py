@@ -13,7 +13,7 @@ import stripe
 import razorpay
 import os
 
-app = FastAPI(title="ZEAL-GRID™ FraudShield", version="9.0.0-ULTIMATE-EDITION")
+app = FastAPI(title="ZEAL-GRID™ FraudShield", version="10.0.0-MASTERPIECE")
 
 # Payment Gateway Configuration
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "sk_test_xxx")
@@ -71,7 +71,6 @@ def send_enterprise_email(recipient_email: str, api_key: str, plan_name: str, ex
     t.daemon = True
     t.start()
 
-# In-Memory Databases
 API_KEYS_DB = {
     "zg_live_demo_key_9988": {
         "email": "architect@zealgrid.com",
@@ -99,7 +98,7 @@ class TransactionPayload(BaseModel):
     simulation_type: Optional[str] = "safe"
 
 @app.get("/", response_class=HTMLResponse)
-async def home(request: Request, email_lookup: str = None, error: str = None):
+async def home(request: Request, email_lookup: str = None):
     active_key_data = None
     target_key = None
 
@@ -118,8 +117,6 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             active_key_data["status"] = "Active"
 
     key_vault_html = ""
-    active_key_string = active_key_data['key'] if active_key_data else "zg_live_demo_key_9988"
-
     if active_key_data:
         is_active = active_key_data["status"] == "Active"
         status_color = "emerald" if is_active else "rose"
@@ -131,7 +128,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
                 <div class="flex items-center space-x-2">
                     <span class="inline-block w-3 h-3 rounded-full bg-{status_color}-400 {'animate-ping' if is_active else ''}"></span>
                     <span class="text-xs uppercase font-extrabold tracking-widest text-{status_color}-400">{status_text}</span>
-                    <span class="text-xs text-slate-500 font-medium">| {active_key_data['plan']}</span>
+                    <span class="text-xs text-slate-400 font-medium">| {active_key_data['plan']}</span>
                 </div>
                 <div class="text-xs font-mono font-bold bg-black/60 px-3 py-1.5 rounded-xl border border-slate-800 text-cyan-300">
                     Expires: <span>{active_key_data['expires_at']}</span>
@@ -158,15 +155,11 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
         <style>
-            body {{ font-family: 'Plus Jakarta Sans', sans-serif; background: #07090e; color: #f8fafc; scroll-behavior: smooth; }}
+            /* RICH SILICON VALLEY VERCEL/STRIPE THEME (Deep Dark Blue Gradient + Animated Neural Canvas) */
+            body {{ font-family: 'Plus Jakarta Sans', sans-serif; background: #030712; color: #f8fafc; scroll-behavior: smooth; }}
             code, pre {{ font-family: 'JetBrains Mono', monospace; }}
             
-            .mesh-bg {{
-                position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none;
-                background: radial-gradient(circle at 15% 20%, rgba(14, 116, 144, 0.15) 0%, transparent 40%),
-                            radial-gradient(circle at 85% 80%, rgba(79, 70, 229, 0.12) 0%, transparent 40%),
-                            #07090e;
-            }}
+            #neuralCanvas {{ position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; background: radial-gradient(circle at 50% 20%, #0c1b33 0%, #030712 70%); }}
 
             #firePerimeter {{ position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 0.25s ease-in-out; }}
             @keyframes firePulseAnimation {{
@@ -178,8 +171,8 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
 
             .royal-badge {{
                 display: inline-flex; align-items: center; gap: 10px;
-                background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.35);
-                padding: 8px 22px; border-radius: 9999px; box-shadow: 0 0 30px rgba(56, 189, 248, 0.15); backdrop-blur: 16px;
+                background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(56, 189, 248, 0.4);
+                padding: 8px 22px; border-radius: 9999px; box-shadow: 0 0 35px rgba(56, 189, 248, 0.2); backdrop-blur: 16px;
             }}
             .badge-beacon {{ width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981; animation: beaconPulse 2s infinite; }}
             @keyframes beaconPulse {{ 0%, 100% {{ transform: scale(0.9); opacity: 0.8; }} 50% {{ transform: scale(1.3); opacity: 1; }} }}
@@ -191,10 +184,10 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             }}
 
             .cyber-card {{
-                background: rgba(13, 19, 33, 0.75);
-                border: 1px solid rgba(56, 189, 248, 0.18);
+                background: rgba(11, 19, 35, 0.75);
+                border: 1px solid rgba(56, 189, 248, 0.2);
                 backdrop-filter: blur(24px);
-                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
             }}
 
             .radar-container {{
@@ -213,7 +206,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
         </style>
     </head>
     <body class="relative overflow-x-hidden selection:bg-cyan-500 selection:text-black">
-        <div class="mesh-bg"></div>
+        <canvas id="neuralCanvas"></canvas>
         <div id="firePerimeter"></div>
 
         <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-5 py-3 rounded-2xl bg-slate-900 border border-cyan-500 text-cyan-300 text-xs font-bold shadow-2xl flex items-center space-x-2 pointer-events-none">
@@ -244,7 +237,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             </div>
         </div>
 
-        <nav class="border-b border-slate-800/80 bg-slate-950/70 backdrop-blur-xl sticky top-0 z-30">
+        <nav class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
                 <div class="flex items-center space-x-3.5">
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-indigo-600 flex items-center justify-center font-black text-xl text-black shadow-lg shadow-cyan-500/30">ZG</div>
@@ -308,7 +301,7 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             </div>
         </section>
 
-        <!-- LIVE INTERACTIVE SIMULATOR SECTION (How to Use & Test) -->
+        <!-- LIVE INTERACTIVE SIMULATOR SECTION -->
         <section id="simulatorSection" class="max-w-4xl mx-auto px-6 py-16 relative z-10">
             <div class="cyber-card p-8 md:p-10 rounded-3xl shadow-2xl">
                 <div class="text-center mb-8">
@@ -384,8 +377,31 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
             </div>
         </section>
 
-        <footer class="border-t border-slate-800/80 py-10 text-center text-xs text-slate-400 bg-slate-950/80 relative z-10">
-            <p>&copy; {datetime.now().year} ZEAL-GRID™ FraudShield. Architected & Built by <span class="text-white font-bold">Shaikh Shahbaz</span>.</p>
+        <!-- FOOTER WITH LEGAL & DISCLAIMER -->
+        <footer class="border-t border-slate-800/80 py-12 text-center text-xs text-slate-400 bg-slate-950/90 relative z-10">
+            <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8 text-left mb-8">
+                <div>
+                    <h5 class="font-bold text-slate-200 text-sm mb-2">ZEAL-GRID™ FraudShield</h5>
+                    <p class="text-[11px] leading-relaxed text-slate-400">Autonomous sub-5ms heuristic payment defense grid engineered for global merchants and fintech infrastructure.</p>
+                </div>
+                <div>
+                    <h5 class="font-bold text-slate-200 text-sm mb-2">Legal & Compliance</h5>
+                    <ul class="space-y-1.5 text-[11px]">
+                        <li><a href="/legal/privacy" class="hover:text-cyan-400 transition-colors">Privacy Policy</a></li>
+                        <li><a href="/legal/terms" class="hover:text-cyan-400 transition-colors">Terms of Service</a></li>
+                        <li><a href="/legal/disclaimer" class="hover:text-cyan-400 transition-colors">Enterprise Disclaimer</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h5 class="font-bold text-slate-200 text-sm mb-2">Principal Architect</h5>
+                    <p class="text-[11px] text-slate-300 font-bold">Shaikh Shahbaz</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Global Defense Grid HQ</p>
+                </div>
+            </div>
+            <div class="max-w-6xl mx-auto px-6 pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between text-[11px]">
+                <p>&copy; {datetime.now().year} ZEAL-GRID™ FraudShield. All rights reserved.</p>
+                <p class="mt-2 sm:mt-0 text-slate-500">Secure Edge Proxy v10.0</p>
+            </div>
         </footer>
 
         <script>
@@ -473,11 +489,42 @@ async def home(request: Request, email_lookup: str = None, error: str = None):
 
             async function payWithStripe(amount) {{ showToast('Stripe Intent Created (Sandbox Mode)'); }}
             async function payWithRazorpay(amount) {{ showToast('Razorpay Order Created (Sandbox Mode)'); }}
+
+            // ANIMATED NEURAL PARTICLE CANVAS BACKGROUND
+            const canvas = document.getElementById('neuralCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height, particles = [];
+            function resize() {{ width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }}
+            window.addEventListener('resize', resize); resize();
+            for (let i = 0; i < 45; i++) {{ particles.push({{ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*0.4, vy: (Math.random()-0.5)*0.4 }}); }}
+            function animateCanvas() {{
+                ctx.clearRect(0, 0, width, height);
+                for(let p of particles) {{
+                    p.x += p.vx; p.y += p.vy;
+                    if(p.x<0||p.x>width) p.vx*=-1; if(p.y<0||p.y>height) p.vy*=-1;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, Math.PI*2); ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.fill();
+                }}
+                requestAnimationFrame(animateCanvas);
+            }}
+            animateCanvas();
         </script>
     </body>
     </html>
     """
     return HTMLResponse(content=response_html)
+
+# LEGAL & COMPLIANCE ENDPOINTS
+@app.get("/legal/privacy", response_class=HTMLResponse)
+async def legal_privacy():
+    return HTMLResponse(content="""<!DOCTYPE html><html lang='en' class='dark'><head><script src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4'></script></head><body class='bg-[#030712] text-slate-300 p-10 font-sans'><div class='max-w-3xl mx-auto'><a href='/' class='text-cyan-400 text-xs font-bold'>&larr; Back to Home</a><h1 class='text-2xl font-black text-white mt-4 mb-2'>Privacy Policy</h1><p class='text-xs text-slate-500 mb-6'>Last updated: January 2026</p><p class='text-xs leading-relaxed'>ZEAL-GRID™ FraudShield respects your enterprise privacy. We process transaction metadata and IP heuristic signatures strictly for real-time fraud mitigation. No sensitive payment card numbers (PAN) are ever stored on our servers.</p></div></body></html>""")
+
+@app.get("/legal/terms", response_class=HTMLResponse)
+async def legal_terms():
+    return HTMLResponse(content="""<!DOCTYPE html><html lang='en' class='dark'><head><script src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4'></script></head><body class='bg-[#030712] text-slate-300 p-10 font-sans'><div class='max-w-3xl mx-auto'><a href='/' class='text-cyan-400 text-xs font-bold'>&larr; Back to Home</a><h1 class='text-2xl font-black text-white mt-4 mb-2'>Terms of Service</h1><p class='text-xs text-slate-500 mb-6'>Last updated: January 2026</p><p class='text-xs leading-relaxed'>By accessing or deploying ZEAL-GRID™ Edge Proxy APIs, you agree to enterprise compliance terms. Services are provided on an autonomous heuristic basis under the supervision of Principal Architect Shaikh Shahbaz.</p></div></body></html>""")
+
+@app.get("/legal/disclaimer", response_class=HTMLResponse)
+async def legal_disclaimer():
+    return HTMLResponse(content="""<!DOCTYPE html><html lang='en' class='dark'><head><script src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4'></script></head><body class='bg-[#030712] text-slate-300 p-10 font-sans'><div class='max-w-3xl mx-auto'><a href='/' class='text-cyan-400 text-xs font-bold'>&larr; Back to Home</a><h1 class='text-2xl font-black text-white mt-4 mb-2'>Enterprise Disclaimer</h1><p class='text-xs text-slate-500 mb-6'>Last updated: January 2026</p><p class='text-xs leading-relaxed'>ZEAL-GRID™ FraudShield is an advanced heuristic defense layer. While engineered for sub-5ms accuracy, merchants remain responsible for ultimate financial clearing and chargeback adjudication.</p></div></body></html>""")
 
 @app.post("/access-key")
 async def access_key(request: Request, email: str = Form(...)):
@@ -522,7 +569,7 @@ async def edge_protect(payload: TransactionPayload, x_api_key: str = Header(None
     TELEMETRY_LOGS.insert(0, {"id": trx_id, "ip": payload.user_ip, "score": f"{fraud_score} ({risk_level})", "status": "Blocked" if action == "BLOCK" else "Allowed", "time": "Just now"})
 
     return {
-        "status": "success", "proxy_mode": "Cloudflare-Edge-v9.0", "transaction_id": trx_id,
+        "status": "success", "proxy_mode": "Cloudflare-Edge-v10.0", "transaction_id": trx_id,
         "fraud_score": fraud_score, "risk_level": risk_level, "action": action,
         "engine_latency_ms": 3.8, "account_holder": key_info["email"], "message": msg
     }
@@ -557,7 +604,7 @@ async def admin_dashboard(request: Request):
     <!DOCTYPE html>
     <html lang="en" class="dark">
     <head><meta charset="UTF-8"><title>Sovereign Admin Portal | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
-    <body class="bg-[#07090e] text-slate-100 min-h-screen p-6 md:p-10 font-sans">
+    <body class="bg-[#030712] text-slate-100 min-h-screen p-6 md:p-10 font-sans">
         <div class="max-w-7xl mx-auto">
             <div class="flex justify-between items-center mb-8 pb-6 border-b border-slate-800">
                 <div>
@@ -627,7 +674,7 @@ async def admin_login_page(error: str = None):
     <!DOCTYPE html>
     <html lang="en" class="dark">
     <head><meta charset="UTF-8"><title>Admin Authentication | ZEAL-GRID</title><script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script></head>
-    <body class="bg-[#07090e] text-white flex items-center justify-center h-screen font-sans">
+    <body class="bg-[#030712] text-white flex items-center justify-center h-screen font-sans">
         <div class="absolute top-6 left-6">
             <a href="/" class="px-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 hover:bg-slate-800 shadow-md">&larr; Back to Landing</a>
         </div>
