@@ -786,7 +786,7 @@ async def admin_logout(request: Request):
 @app.post("/admin/generate-manual-key")
 async def admin_generate_manual_key(request: Request, admin_email: str = Form(...), plan_tier: str = Form(...)):
     session_token = request.cookies.get("admin_session")
-    if session_token not in ACTIVE_ISSUE_SESSIONS := session_token not in ACTIVE_SESSIONS:
+    if session_token not in ACTIVE_SESSIONS:
         return await admin_login_page(error="Session expired. Please log in again.")
         
     clean_email = admin_email.lower().strip()
@@ -809,3 +809,4 @@ async def admin_generate_manual_key(request: Request, admin_email: str = Form(..
         send_enterprise_email(clean_email, new_key, plan_tier, expires_str)
         
     return await admin_dashboard(request)
+       
